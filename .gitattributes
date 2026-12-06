@@ -108,3 +108,4 @@
 *.dll binary
 *.pdb binary
 *.so  binary
+graphify-out/graph.json merge=graphify
