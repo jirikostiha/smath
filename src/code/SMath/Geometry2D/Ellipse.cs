@@ -55,6 +55,69 @@ public static class Ellipse
         }
     }
 
+    /// <summary>
+    /// Polar angle of a point of an ellipse seen from the focus on the positive x axis, measured from the direction of the
+    /// nearest vertex, the true anomaly in astronomy.
+    /// </summary>
+    public static class PolarAngle
+    {
+        /// <summary>
+        /// From the parametric angle t of the point (a * cos(t), b * sin(t)),
+        /// <c>t + 2 * atan2(beta * sin(t), 1 - beta * cos(t))</c> with <c>beta = e / (1 + sqrt(1 - e^2))</c>.
+        /// </summary>
+        /// <remarks>
+        /// Equivalent to <c>tan(theta/2) = sqrt((1 + e) / (1 - e)) * tan(t/2)</c>, in a form that differs from the parametric angle
+        /// by less than pi, so the result stays in the same turn as the parametric angle and is continuous in it.
+        /// <a href="https://en.wikipedia.org/wiki/True_anomaly#From_the_eccentric_anomaly">Wikipedia</a>
+        /// </remarks>
+        /// <param name="eccentricity"> Eccentricity, 0 &lt;= e &lt; 1. </param>
+        /// <param name="parametricAngle"> Parametric angle in radians. </param>
+        public static N FromParametricAngle<N>(N eccentricity, N parametricAngle)
+            where N : IFloatingPointIeee754<N>
+        {
+            N beta = HalfAngleRatio(eccentricity);
+            (N sin, N cos) = N.SinCos(parametricAngle);
+            return parametricAngle + N.CreateTruncating(2) * N.Atan2(beta * sin, N.One - beta * cos);
+        }
+    }
+
+    /// <summary> Parametric angle t of a point (a * cos(t), b * sin(t)) of an ellipse, the eccentric anomaly in astronomy. </summary>
+    public static class ParametricAngle
+    {
+        /// <summary>
+        /// From the polar angle seen from the focus on the positive x axis, the inverse of <see cref="PolarAngle.FromParametricAngle{N}"/>,
+        /// <c>theta - 2 * atan2(beta * sin(theta), 1 + beta * cos(theta))</c> with <c>beta = e / (1 + sqrt(1 - e^2))</c>.
+        /// </summary>
+        /// <remarks> The result stays in the same turn as the polar angle and is continuous in it. </remarks>
+        /// <param name="eccentricity"> Eccentricity, 0 &lt;= e &lt; 1. </param>
+        /// <param name="polarAngle"> Polar angle in radians. </param>
+        public static N FromPolarAngle<N>(N eccentricity, N polarAngle)
+            where N : IFloatingPointIeee754<N>
+        {
+            N beta = HalfAngleRatio(eccentricity);
+            (N sin, N cos) = N.SinCos(polarAngle);
+            return polarAngle - N.CreateTruncating(2) * N.Atan2(beta * sin, N.One + beta * cos);
+        }
+    }
+
+    // beta = e / (1 + sqrt(1 - e^2)), below 1 for every eccentricity of an ellipse
+    private static N HalfAngleRatio<N>(N eccentricity)
+        where N : IRootFunctions<N>
+        => eccentricity / (N.One + AxisRatio.FromEccentricity(eccentricity));
+
+    /// <summary> Distance of a point of an ellipse from the focus on the positive x axis. </summary>
+    public static class FocalDistance
+    {
+        /// <summary> From the parametric angle t of the point (a * cos(t), b * sin(t)), a * (1 - e * cos(t)). </summary>
+        /// <remarks>
+        /// The parametric angle is the eccentric anomaly in astronomy. The distance is a * (1 - e) at the vertex on the
+        /// positive x axis and a * (1 + e) at the opposite one.
+        /// </remarks>
+        public static N FromParametricAngle<N>(N majorRadius, N eccentricity, N parametricAngle)
+            where N : ITrigonometricFunctions<N>
+            => majorRadius * (N.One - eccentricity * N.Cos(parametricAngle));
+    }
+
     /// <summary>Perimeter or curve or outline of an ellipse.</summary>
     public static class Perimeter
     {
