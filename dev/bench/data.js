@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796678548829,
+  "lastUpdate": 1796679506499,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1278,6 +1278,42 @@ window.BENCHMARK_DATA = {
             "value": 0.4200640343702756,
             "unit": "ns",
             "range": "± 0.002267214281239745"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "5b82985fd848afb5d3d43722261ee9a1a1ad04ea",
+          "message": "feat: GeometricVector4 - rotation in a plane, orthonormal basis\n\n- plane rotation with center\n- basis from one vector\n- Gram-Schmidt from three vectors\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T22:21:45+01:00",
+          "tree_id": "1f57a8f5e28f5e7362bc2dd59029069355bb514b",
+          "url": "https://github.com/jirikostiha/smath/commit/5b82985fd848afb5d3d43722261ee9a1a1ad04ea"
+        },
+        "date": 1796679506062,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.SMath",
+            "value": 17065.187650408065,
+            "unit": "ns",
+            "range": "± 96.7926449451979"
+          },
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.Double",
+            "value": 17396.392109462195,
+            "unit": "ns",
+            "range": "± 281.04525997333786"
           }
         ]
       }
