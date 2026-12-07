@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796655852833,
+  "lastUpdate": 1796678548829,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1200,6 +1200,84 @@ window.BENCHMARK_DATA = {
             "value": 28008.746235438757,
             "unit": "ns",
             "range": "± 8.62630600159654"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "3efc802036f9b2c92253db07240940fc4391f822",
+          "message": "feat: GeometricVector4 - cross product, hypervolume, hyperspherical, reflection\n\n- magnitude of vector sum\n- hyperspherical coordinates both ways\n- ternary cross product\n- signed hypervolume\n- hyperplane reflection\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T22:07:21+01:00",
+          "tree_id": "f542551a463d366dd140eb08d43cbc64712d9947",
+          "url": "https://github.com/jirikostiha/smath/commit/3efc802036f9b2c92253db07240940fc4391f822"
+        },
+        "date": 1796678548346,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Benchmarks.Combinatorics_Benchmark.Combinations_Count",
+            "value": 17.30907807350159,
+            "unit": "ns",
+            "range": "± 0.0310714611736252"
+          },
+          {
+            "name": "SMath.Benchmarks.Combinatorics_Benchmark.Combinations_Count_All",
+            "value": 0.0014505291978518168,
+            "unit": "ns",
+            "range": "± 0.0020117628365385904"
+          },
+          {
+            "name": "SMath.Benchmarks.Combinatorics_Benchmark.Combinations_Tuple2",
+            "value": 266.8205791473389,
+            "unit": "ns",
+            "range": "± 1.2876307567583043"
+          },
+          {
+            "name": "SMath.Benchmarks.Combinatorics_Benchmark.Combinations_Tuple3",
+            "value": 1889.6202011108398,
+            "unit": "ns",
+            "range": "± 6.980544930167328"
+          },
+          {
+            "name": "SMath.Benchmarks.Combinatorics_Benchmark.Combinations_Tuple4",
+            "value": 8386.425105794271,
+            "unit": "ns",
+            "range": "± 56.77379034389944"
+          },
+          {
+            "name": "SMath.Benchmarks.Combinatorics_Benchmark.Combinations_Tuples",
+            "value": 12867.935532633464,
+            "unit": "ns",
+            "range": "± 85.42652764389678"
+          },
+          {
+            "name": "SMath.Benchmarks.Combinatorics_Benchmark.CombinationsWithRepetition_Count",
+            "value": 17.291422015428545,
+            "unit": "ns",
+            "range": "± 0.03265820034079697"
+          },
+          {
+            "name": "SMath.Benchmarks.Combinatorics_Benchmark.Permutations_Count",
+            "value": 0.004080740362405777,
+            "unit": "ns",
+            "range": "± 0.002769655573606136"
+          },
+          {
+            "name": "SMath.Benchmarks.Combinatorics_Benchmark.PermutationsWithRepetition_Count",
+            "value": 0.4200640343702756,
+            "unit": "ns",
+            "range": "± 0.002267214281239745"
           }
         ]
       }
