@@ -47,7 +47,7 @@ dotnet add package SMath
 | **Sequences** | `ArithmeticSequence`, `GeometricSequence`, `FibonacciSequence`, `GeneralisedFibonacciSequence`, `CollatzConjecture` |
 | **Series** | `ArithmeticSeries`, `GeometricSeries` |
 | **Expansions** | `BinomialCoefficient`, `PascalsTriangle` |
-| **Functions (1D)** | `Identity`, `Sine`, `Cosine`, `Tangent`, `Cotangent`, `Power2` to `Power8`, `Root2` to `Root8`, `Reciprocal`, `Exponential`, `NaturalExponential`, `Logarithm`, `Polynomial`, `SigmoidFunction`, `BipolarSigmoid`, `LogisticFunction`, `GaussianFunction`, `SignFunction`, `StepFunction`, `UnitStepFunction` |
+| **Functions (1D)** | `Identity`, `Sine`, `Cosine`, `Tangent`, `Cotangent`, `Power2` to `Power8`, `Root2` to `Root8`, `Reciprocal`, `Exponential`, `NaturalExponential`, `Logarithm`, `Polynomial`, `SigmoidFunction`, `BipolarSigmoid`, `LogisticFunction`, `GaussianFunction`, `Stumpff2`, `Stumpff3`, `SignFunction`, `StepFunction`, `UnitStepFunction` |
 | **Functions (2D & nD)** | `AckleyFunction`, `BoothFunction`, `RastriginFunction`, `RosenbrockFunction` |
 | **Distances (nD)** | `EuclideanDistance`, `ManhattanDistance`, `ChebyshevDistance`, `HammingDistance` |
 | **General & Extensions** | `BinaryIntegerExtension` (Hamming distance, Gray code, GCD, Pow), `Factorial`, `Determinant`, `PythagorasTheorem`, `Summation` |
