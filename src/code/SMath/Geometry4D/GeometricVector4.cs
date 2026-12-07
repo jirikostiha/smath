@@ -179,6 +179,81 @@ public static class GeometricVector4
         }
     }
 
+    /// <summary> Right-handed orthonormal basis built from vectors by the Gram-Schmidt process. </summary>
+    /// <remarks> <a href="https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process">Wikipedia</a> </remarks>
+    public static class OrthonormalBasis
+    {
+        /// <summary> Basis whose first vector points along the input vector. The others come from two axes other than the one the input leans on most. The vectors of a zero input are zero. </summary>
+        public static ((N X, N Y, N Z, N W) E1, (N X, N Y, N Z, N W) E2, (N X, N Y, N Z, N W) E3, (N X, N Y, N Z, N W) E4) FromCartesian<N>((N X, N Y, N Z, N W) vector)
+            where N : INumber<N>, IRootFunctions<N>
+        {
+            var zero = (N.Zero, N.Zero, N.Zero, N.Zero);
+            if (vector == zero)
+                return (zero, zero, zero, zero);
+
+            N absX = N.Abs(vector.X);
+            N absY = N.Abs(vector.Y);
+            N absZ = N.Abs(vector.Z);
+            N absW = N.Abs(vector.W);
+            (N X, N Y, N Z, N W) x = (N.One, N.Zero, N.Zero, N.Zero);
+            (N X, N Y, N Z, N W) y = (N.Zero, N.One, N.Zero, N.Zero);
+            (N X, N Y, N Z, N W) z = (N.Zero, N.Zero, N.One, N.Zero);
+            (N X, N Y, N Z, N W) w = (N.Zero, N.Zero, N.Zero, N.One);
+            // the largest component keeps the input independent of the two other axes
+            var (axis1, axis2) = absX >= absY && absX >= absZ && absX >= absW
+                ? (y, z)
+                : absY >= absZ && absY >= absW ? (z, w) : absZ >= absW ? (w, x) : (x, y);
+
+            return FromCartesian(vector, axis1, axis2);
+        }
+
+        /// <summary>
+        /// Basis whose first vector points along <paramref name="vector1"/>, the second lies in the plane of the first two vectors and the third in the space of all three.
+        /// The fourth completes the right-handed basis. A vector that depends on the earlier ones is zero, and then so is the fourth.
+        /// </summary>
+        public static ((N X, N Y, N Z, N W) E1, (N X, N Y, N Z, N W) E2, (N X, N Y, N Z, N W) E3, (N X, N Y, N Z, N W) E4) FromCartesian<N>((N X, N Y, N Z, N W) vector1, (N X, N Y, N Z, N W) vector2, (N X, N Y, N Z, N W) vector3)
+            where N : IRootFunctions<N>
+        {
+            var e1 = Cartesian.Normalized(vector1);
+            var e2 = Cartesian.Normalized(Rejection.FromCartesian(vector2, e1));
+            var e3 = Cartesian.Normalized(Rejection.FromCartesian(Rejection.FromCartesian(vector3, e1), e2));
+            return (e1, e2, e3, CrossProduct.FromCartesian(e1, e2, e3));
+        }
+    }
+
+    /// <summary> Rotation in a plane. In 4D a vector rotates in a plane, not around an axis. </summary>
+    /// <remarks> <a href="https://en.wikipedia.org/wiki/Rotations_in_4-dimensional_Euclidean_space">Wikipedia</a> </remarks>
+    public static class Rotation
+    {
+        /// <summary>
+        /// Rotate a vector by an angle in radians in the plane through the origin spanned by two orthonormal vectors, from the first towards the second.
+        /// The part of the vector perpendicular to the plane does not change.
+        /// </summary>
+        public static (N X, N Y, N Z, N W) FromCartesian<N>((N X, N Y, N Z, N W) vector, (N X, N Y, N Z, N W) unitU, (N X, N Y, N Z, N W) unitV, N angle)
+            where N : ITrigonometricFunctions<N>
+        {
+            var (sin, cos) = N.SinCos(angle);
+            N u = DotProduct.FromCartesian(vector, unitU);
+            N v = DotProduct.FromCartesian(vector, unitV);
+            // change of the in-plane coordinates (u, v) -> (u cos - v sin, u sin + v cos)
+            N cosMinusOne = cos - N.One;
+            N du = (u * cosMinusOne) - (v * sin);
+            N dv = (u * sin) + (v * cosMinusOne);
+            return (vector.X + (du * unitU.X) + (dv * unitV.X),
+                    vector.Y + (du * unitU.Y) + (dv * unitV.Y),
+                    vector.Z + (du * unitU.Z) + (dv * unitV.Z),
+                    vector.W + (du * unitU.W) + (dv * unitV.W));
+        }
+
+        /// <summary> Rotate a point by an angle in radians in the plane through a center point spanned by two orthonormal vectors. </summary>
+        public static (N X, N Y, N Z, N W) FromCartesian<N>((N X, N Y, N Z, N W) point, (N X, N Y, N Z, N W) center, (N X, N Y, N Z, N W) unitU, (N X, N Y, N Z, N W) unitV, N angle)
+            where N : ITrigonometricFunctions<N>
+        {
+            var (dx, dy, dz, dw) = FromCartesian(Direction.FromCartesian(center, point), unitU, unitV, angle);
+            return (center.X + dx, center.Y + dy, center.Z + dz, center.W + dw);
+        }
+    }
+
     /// <summary> Reflection of a vector about a normal. </summary>
     /// <remarks> <a href="https://en.wikipedia.org/wiki/Reflection_(mathematics)">Wikipedia</a> </remarks>
     public static class Reflection

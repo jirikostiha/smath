@@ -126,6 +126,92 @@ public class GeometricVector4Tests
     public void HypervolumeOfDependentVectorsIsZero() =>
         Assert.Equal(0d, GeometricVector4.Hypervolume.FromCartesian((1d, 2d, 3d, 4d), (2d, 4d, 6d, 8d), (0d, 1d, 0d, 0d), (0d, 0d, 0d, 1d)));
 
+    [Theory]
+    [InlineData(4d, -2d, 0.5d, 3d)]
+    [InlineData(1d, -5d, 0.5d, 3d)]
+    [InlineData(1d, -2d, 6d, 3d)]
+    [InlineData(1d, -2d, 0.5d, 3d)]
+    public void OrthonormalBasisFromOneVector(double x, double y, double z, double w)
+    {
+        var basis = GeometricVector4.OrthonormalBasis.FromCartesian((x, y, z, w));
+
+        AssertRightHandedOrthonormal(basis);
+        var e1 = GeometricVector4.Cartesian.Normalized((x, y, z, w));
+        Assert.Equal(1d, GeometricVector4.DotProduct.FromCartesian(basis.E1, e1), 12);
+    }
+
+    [Fact]
+    public void OrthonormalBasisOfAZeroVectorIsZero()
+    {
+        var zero = (0d, 0d, 0d, 0d);
+
+        Assert.Equal((zero, zero, zero, zero), GeometricVector4.OrthonormalBasis.FromCartesian(zero));
+    }
+
+    [Fact]
+    public void OrthonormalBasisFromThreeVectors()
+    {
+        var basis = GeometricVector4.OrthonormalBasis.FromCartesian((2d, 0d, 0d, 0d), (1d, 3d, 0d, 0d), (1d, 1d, 4d, 0d));
+
+        AssertRightHandedOrthonormal(basis);
+        Assert.Equal(((1d, 0d, 0d, 0d), (0d, 1d, 0d, 0d), (0d, 0d, 1d, 0d), (0d, 0d, 0d, 1d)), basis);
+    }
+
+    [Fact]
+    public void OrthonormalBasisOfDependentVectorsHasZeroVectors()
+    {
+        var basis = GeometricVector4.OrthonormalBasis.FromCartesian((2d, 0d, 0d, 0d), (5d, 0d, 0d, 0d), (0d, 1d, 0d, 0d));
+
+        Assert.Equal((0d, 0d, 0d, 0d), basis.E2);
+        Assert.Equal((0d, 0d, 0d, 0d), basis.E4);
+    }
+
+    [Fact]
+    public void RotationInAPlaneKeepsThePerpendicularPart()
+    {
+        var (x, y, z, w) = GeometricVector4.Rotation.FromCartesian((1d, 0d, 0d, 5d), (1d, 0d, 0d, 0d), (0d, 1d, 0d, 0d), Math.PI / 2d);
+
+        Assert.Equal(0d, x, 12);
+        Assert.Equal(1d, y, 12);
+        Assert.Equal(0d, z, 12);
+        Assert.Equal(5d, w, 12);
+    }
+
+    [Fact]
+    public void RotationKeepsTheMagnitude()
+    {
+        var basis = GeometricVector4.OrthonormalBasis.FromCartesian((1d, 1d, 1d, 1d), (0d, 1d, -1d, 2d), (0d, 0d, 1d, 0d));
+
+        var rotated = GeometricVector4.Rotation.FromCartesian((1d, -2d, 0.5d, 3d), basis.E1, basis.E2, 0.7d);
+
+        Assert.Equal(GeometricVector4.Magnitude.FromCartesian((1d, -2d, 0.5d, 3d)), GeometricVector4.Magnitude.FromCartesian(rotated), 12);
+    }
+
+    [Fact]
+    public void RotationAroundACenter()
+    {
+        var (x, y, z, w) = GeometricVector4.Rotation.FromCartesian((2d, 1d, 0d, 0d), (1d, 1d, 0d, 0d), (1d, 0d, 0d, 0d), (0d, 1d, 0d, 0d), Math.PI / 2d);
+
+        Assert.Equal(1d, x, 12);
+        Assert.Equal(2d, y, 12);
+        Assert.Equal(0d, z, 12);
+        Assert.Equal(0d, w, 12);
+    }
+
+    private static void AssertRightHandedOrthonormal(((double X, double Y, double Z, double W) E1, (double X, double Y, double Z, double W) E2, (double X, double Y, double Z, double W) E3, (double X, double Y, double Z, double W) E4) basis)
+    {
+        var vectors = new[] { basis.E1, basis.E2, basis.E3, basis.E4 };
+        for (int i = 0; i < vectors.Length; i++)
+        {
+            for (int j = 0; j < vectors.Length; j++)
+            {
+                Assert.Equal(i == j ? 1d : 0d, GeometricVector4.DotProduct.FromCartesian(vectors[i], vectors[j]), 12);
+            }
+        }
+
+        Assert.Equal(1d, GeometricVector4.Hypervolume.FromCartesian(basis.E1, basis.E2, basis.E3, basis.E4), 12);
+    }
+
     [Fact]
     public void ReflectionFlipsTheComponentAlongTheNormal() =>
         Assert.Equal((1d, 2d, 3d, -4d), GeometricVector4.Reflection.FromCartesian((1d, 2d, 3d, 4d), (0d, 0d, 0d, 1d)));
