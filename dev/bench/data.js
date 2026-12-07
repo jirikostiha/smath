@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795877773831,
+  "lastUpdate": 1796655852833,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1164,6 +1164,42 @@ window.BENCHMARK_DATA = {
             "value": 19691.786987304688,
             "unit": "ns",
             "range": "± 21.25649983840166"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "f4a68936b6aa353606bc64b6badc3a0b09b0f1c6",
+          "message": "feat: Stumpff functions c2 and c3",
+          "timestamp": "2026-12-07T15:46:35+01:00",
+          "tree_id": "00214f21d37c3ee3548dbd1ef6e66e7e36cce0e8",
+          "url": "https://github.com/jirikostiha/smath/commit/f4a68936b6aa353606bc64b6badc3a0b09b0f1c6"
+        },
+        "date": 1796655852244,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.SMath",
+            "value": 28004.999365234376,
+            "unit": "ns",
+            "range": "± 7.822221135313489"
+          },
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.Double",
+            "value": 28008.746235438757,
+            "unit": "ns",
+            "range": "± 8.62630600159654"
           }
         ]
       }
