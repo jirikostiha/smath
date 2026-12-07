@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796679506499,
+  "lastUpdate": 1796680711261,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1314,6 +1314,42 @@ window.BENCHMARK_DATA = {
             "value": 17396.392109462195,
             "unit": "ns",
             "range": "± 281.04525997333786"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "027822a6a7064bb7c759b4e55fdaa4d788d9e025",
+          "message": "product: bump to version 1.10.0",
+          "timestamp": "2026-12-07T22:39:42+01:00",
+          "tree_id": "c69502d5588bbf580df0884fcbab3ca21c881d3c",
+          "url": "https://github.com/jirikostiha/smath/commit/027822a6a7064bb7c759b4e55fdaa4d788d9e025"
+        },
+        "date": 1796680710647,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.SMath",
+            "value": 27995.470014299666,
+            "unit": "ns",
+            "range": "± 6.7386053481639845"
+          },
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.Double",
+            "value": 28003.97318318685,
+            "unit": "ns",
+            "range": "± 6.493634780933334"
           }
         ]
       }
