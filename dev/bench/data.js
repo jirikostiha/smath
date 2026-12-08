@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796680711261,
+  "lastUpdate": 1796760196577,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1350,6 +1350,42 @@ window.BENCHMARK_DATA = {
             "value": 28003.97318318685,
             "unit": "ns",
             "range": "± 6.493634780933334"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "4c9eedf2663c8ed5f07b1fdf21a4c1585c092b6b",
+          "message": "build: emit nullable metadata for public API only\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-08T20:45:51+01:00",
+          "tree_id": "a6d6101e8bb6794adb78699464b7b7c96cc3b4a2",
+          "url": "https://github.com/jirikostiha/smath/commit/4c9eedf2663c8ed5f07b1fdf21a4c1585c092b6b"
+        },
+        "date": 1796760196089,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.SMath",
+            "value": 17708.971299235025,
+            "unit": "ns",
+            "range": "± 251.48880702535365"
+          },
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.Double",
+            "value": 19253.688219342912,
+            "unit": "ns",
+            "range": "± 336.32186110411857"
           }
         ]
       }
