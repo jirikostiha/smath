@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796760196577,
+  "lastUpdate": 1796895678099,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1386,6 +1386,42 @@ window.BENCHMARK_DATA = {
             "value": 19253.688219342912,
             "unit": "ns",
             "range": "± 336.32186110411857"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "f67929c02f9ef2df46f6606f50f415c07f3ff007",
+          "message": "feat: span overloads of point and vertex generators\n\n- Circle.Perimeter.Points.FromRadius\n- Polygon.Regular.Vertices.FromCircumradius\n- Line.Ray and Line.Segment points\n- LineSegment and Line3.Segment points\n- tests and benchmarks\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T10:10:24+01:00",
+          "tree_id": "49dd492bca184c5c964fdec8f0e7a7059a0cb7da",
+          "url": "https://github.com/jirikostiha/smath/commit/f67929c02f9ef2df46f6606f50f415c07f3ff007"
+        },
+        "date": 1796895677660,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.SMath",
+            "value": 24542.33142207219,
+            "unit": "ns",
+            "range": "± 11.25296138328857"
+          },
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.Double",
+            "value": 24539.61691753681,
+            "unit": "ns",
+            "range": "± 4.367336271243078"
           }
         ]
       }
