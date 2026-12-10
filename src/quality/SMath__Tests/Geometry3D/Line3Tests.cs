@@ -77,4 +77,30 @@ public class Line3Tests
     [InlineData(1d, 3d, 0d, 1d, 3d, 0d, 3d)]   // the second segment is a point
     public void SegmentSegmentDistance(double x1, double y1, double z1, double x2, double y2, double z2, double expected)
         => Assert.Equal(expected, Line3.Segment.And.Segment.Distance.FromPoints((0d, 0d, 0d), (2d, 0d, 0d), (x1, y1, z1), (x2, y2, z2)), 12);
+
+    [Fact]
+    public void SegmentPoints_BufferMatchesEnumerable()
+    {
+        var buffer = new (double X, double Y, double Z)[4];
+        var count = Line3.Segment.Points.FromPoints((0d, 1d, 2d), (3d, -4d, 5d), 4, buffer);
+
+        Assert.Equal(4, count);
+        Assert.Equal(Line3.Segment.Points.FromPoints((0d, 1d, 2d), (3d, -4d, 5d), 4).ToArray(), buffer[..count]);
+    }
+
+    [Fact]
+    public void SegmentPoints_ShortBufferThrows()
+    {
+        var tooShort = new (double X, double Y, double Z)[2];
+
+        Assert.Throws<ArgumentException>(() => Line3.Segment.Points.FromPoints((0d, 0d, 0d), (1d, 1d, 1d), 3, tooShort));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void SegmentPoints_NonPositiveCountWritesNothing(int count)
+    {
+        Assert.Equal(0, Line3.Segment.Points.FromPoints((0d, 0d, 0d), (1d, 1d, 1d), count, Span<(double X, double Y, double Z)>.Empty));
+    }
 }

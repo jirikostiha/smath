@@ -233,6 +233,30 @@ public static class Line
                     yield return At(direction, step, i);
             }
 
+            /// <summary>
+            /// Write points on a ray starting in the origin of coordinates and going in the direction of the angle
+            /// into a destination buffer. The first point is one step away from the origin.
+            /// Allocation free alternative to the enumerable overload.
+            /// </summary>
+            /// <returns> Count of written points. </returns>
+            /// <exception cref="ArgumentException"> Destination is too short. </exception>
+            public static int Get<N>(N angle, N step, int count, Span<(N X, N Y)> destination)
+                where N : ITrigonometricFunctions<N>
+            {
+                if (count <= 0)
+                    return 0;
+
+                // the count is known up front, so the capacity is checked once instead of on every write
+                if (destination.Length < count)
+                    throw new ArgumentException("Destination is too short.", nameof(destination));
+
+                var direction = Circle.Perimeter.Point.FromAngle(N.One, angle);
+                for (int i = 1; i <= count; i++)
+                    destination[i - 1] = At(direction, step, i);
+
+                return count;
+            }
+
             private static (N X, N Y) At<N>((N X, N Y) direction, N step, int index)
                 where N : INumberBase<N>
             {
@@ -315,15 +339,44 @@ public static class Line
                 if (count <= 0)
                     yield break;
 
-                var xstep = (point2.X - point1.X) / N.CreateChecked(count + 1);
-                var ystep = (point2.Y - point1.Y) / N.CreateChecked(count + 1);
+                var step = Step(point1, point2, count);
                 for (int i = 1; i <= count; i++)
-                {
-                    var factor = N.CreateChecked(i);
-                    yield return (
-                        point1.X + factor * xstep,
-                        point1.Y + factor * ystep);
-                }
+                    yield return At(point1, step, i);
+            }
+
+            /// <summary>
+            /// Write n points on a line segment determined by two points into a destination buffer.
+            /// Allocation free alternative to the enumerable overload.
+            /// </summary>
+            /// <returns> Count of written points. </returns>
+            /// <exception cref="ArgumentException"> Destination is too short. </exception>
+            public static int Get<N>((N X, N Y) point1, (N X, N Y) point2, int count, Span<(N X, N Y)> destination)
+                where N : INumberBase<N>
+            {
+                if (count <= 0)
+                    return 0;
+
+                // the count is known up front, so the capacity is checked once instead of on every write
+                if (destination.Length < count)
+                    throw new ArgumentException("Destination is too short.", nameof(destination));
+
+                var step = Step(point1, point2, count);
+                for (int i = 1; i <= count; i++)
+                    destination[i - 1] = At(point1, step, i);
+
+                return count;
+            }
+
+            private static (N X, N Y) Step<N>((N X, N Y) point1, (N X, N Y) point2, int count)
+                where N : INumberBase<N>
+                => ((point2.X - point1.X) / N.CreateChecked(count + 1),
+                    (point2.Y - point1.Y) / N.CreateChecked(count + 1));
+
+            private static (N X, N Y) At<N>((N X, N Y) point1, (N X, N Y) step, int index)
+                where N : INumberBase<N>
+            {
+                var factor = N.CreateChecked(index);
+                return (point1.X + factor * step.X, point1.Y + factor * step.Y);
             }
         }
 

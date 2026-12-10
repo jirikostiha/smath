@@ -141,6 +141,36 @@ public static class Line3
                 for (int i = 0; i < count; i++)
                     yield return At(point1, point2, N.CreateChecked(i) / last);
             }
+
+            /// <summary>
+            /// Write equally spaced points from the first to the second point, both included, into a destination buffer.
+            /// Allocation free alternative to the enumerable overload.
+            /// </summary>
+            /// <returns> Count of written points. </returns>
+            /// <exception cref="ArgumentException"> Destination is too short. </exception>
+            public static int FromPoints<N>((N X, N Y, N Z) point1, (N X, N Y, N Z) point2, int count,
+                Span<(N X, N Y, N Z)> destination)
+                where N : INumberBase<N>
+            {
+                if (count <= 0)
+                    return 0;
+
+                // the count is known up front, so the capacity is checked once instead of on every write
+                if (destination.Length < count)
+                    throw new ArgumentException("Destination is too short.", nameof(destination));
+
+                if (count == 1)
+                {
+                    destination[0] = point1;
+                    return 1;
+                }
+
+                var last = N.CreateChecked(count - 1);
+                for (int i = 0; i < count; i++)
+                    destination[i] = At(point1, point2, N.CreateChecked(i) / last);
+
+                return count;
+            }
         }
 
         /// <summary>Line segment and ... investigation.</summary>

@@ -183,6 +183,32 @@ public class LineSegmentTests
     {
         Assert.Equal(new double[] { 0, 2.5, 5, 7.5 }, Line.Segment.Indices(4, 10d));
     }
+
+    [Fact]
+    public void Points_BufferMatchesEnumerable()
+    {
+        var buffer = new (double X, double Y)[4];
+        var count = Line.Segment.Points.Get((1d, 2d), (30d, -7d), 4, buffer);
+
+        Assert.Equal(4, count);
+        Assert.Equal(Line.Segment.Points.Get((1d, 2d), (30d, -7d), 4).ToArray(), buffer[..count]);
+    }
+
+    [Fact]
+    public void Points_ShortBufferThrows()
+    {
+        var tooShort = new (double X, double Y)[2];
+
+        Assert.Throws<ArgumentException>(() => Line.Segment.Points.Get((0d, 0d), (1d, 1d), 3, tooShort));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Points_NonPositiveCountWritesNothing(int count)
+    {
+        Assert.Equal(0, Line.Segment.Points.Get((0d, 0d), (1d, 1d), count, Span<(double X, double Y)>.Empty));
+    }
 }
 
 public static class LineSegmentData

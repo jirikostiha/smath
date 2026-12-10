@@ -84,4 +84,30 @@ public class CircleTests
         Assert.Equal(x2, points.Value.Point2.X, 6);
         Assert.Equal(y2, points.Value.Point2.Y, 6);
     }
+
+    [Fact]
+    public void PerimeterPoints_FromRadius_BufferMatchesEnumerable()
+    {
+        var buffer = new (double X, double Y)[5];
+        var count = Circle.Perimeter.Points.FromRadius(2d, 5, buffer);
+
+        Assert.Equal(5, count);
+        Assert.Equal(Circle.Perimeter.Points.FromRadius(2d, 5).ToArray(), buffer[..count]);
+    }
+
+    [Fact]
+    public void PerimeterPoints_FromRadius_ShortBufferThrows()
+    {
+        var tooShort = new (double X, double Y)[2];
+
+        Assert.Throws<ArgumentException>(() => Circle.Perimeter.Points.FromRadius(1d, 3, tooShort));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void PerimeterPoints_FromRadius_NonPositiveCountWritesNothing(int count)
+    {
+        Assert.Equal(0, Circle.Perimeter.Points.FromRadius(1d, count, Span<(double X, double Y)>.Empty));
+    }
 }

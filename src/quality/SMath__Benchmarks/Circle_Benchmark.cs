@@ -7,6 +7,29 @@ public class Circle_Benchmark
 {
     private const int N = 10000;
 
+    private const int PointCount = 64;
+
+    private readonly (double X, double Y)[] _points = new (double X, double Y)[PointCount];
+
+    [Benchmark]
+    public double Points_Enumerable()
+    {
+        double sum = 0;
+        foreach (var pt in Circle.Perimeter.Points.FromRadius(5.0, PointCount))
+            sum += pt.X + pt.Y;
+        return sum;
+    }
+
+    [Benchmark]
+    public double Points_Span()
+    {
+        Circle.Perimeter.Points.FromRadius(5.0, PointCount, _points);
+        double sum = 0;
+        foreach (var pt in _points)
+            sum += pt.X + pt.Y;
+        return sum;
+    }
+
     [Benchmark]
     public int Point_Intersection()
     {

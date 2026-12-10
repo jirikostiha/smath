@@ -284,4 +284,30 @@ public class PolygonTests
         Assert.Equal(Circle.Perimeter.Length.FromRadius(1d),
             Polygon.Regular.Perimeter.Length.FromCircumradius(100_000d, 1d), 6);
     }
+
+    [Fact]
+    public void Regular_Vertices_BufferMatchesEnumerable()
+    {
+        var buffer = new (double X, double Y)[6];
+        var count = Polygon.Regular.Vertices.FromCircumradius(3d, 6, buffer);
+
+        Assert.Equal(6, count);
+        Assert.Equal(Polygon.Regular.Vertices.FromCircumradius(3d, 6).ToArray(), buffer[..count]);
+    }
+
+    [Fact]
+    public void Regular_Vertices_ShortBufferThrows()
+    {
+        var tooShort = new (double X, double Y)[2];
+
+        Assert.Throws<ArgumentException>(() => Polygon.Regular.Vertices.FromCircumradius(1d, 3, tooShort));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Regular_Vertices_NonPositiveCountWritesNothing(int count)
+    {
+        Assert.Equal(0, Polygon.Regular.Vertices.FromCircumradius(1d, count, Span<(double X, double Y)>.Empty));
+    }
 }

@@ -66,6 +66,30 @@ public static class Circle
                     yield return Point.FromAngle(radius, angle);
                 }
             }
+
+            /// <summary>
+            /// Write <paramref name="count"/> points on circle from the +x axis towards the +y axis and beyond
+            /// into a destination buffer.
+            /// Allocation free alternative to the enumerable overload.
+            /// </summary>
+            /// <returns> Count of written points. </returns>
+            /// <exception cref="ArgumentException"> Destination is too short. </exception>
+            public static int FromRadius<N>(N radius, int count, Span<(N X, N Y)> destination)
+                where N : IFloatingPoint<N>, ITrigonometricFunctions<N>
+            {
+                if (count <= 0)
+                    return 0;
+
+                // the count is known up front, so the capacity is checked once instead of on every write
+                if (destination.Length < count)
+                    throw new ArgumentException("Destination is too short.", nameof(destination));
+
+                N deltaAngle = N.CreateChecked(2) * N.Pi / N.CreateChecked(count);
+                for (int i = 0; i < count; i++)
+                    destination[i] = Point.FromAngle(radius, N.CreateTruncating(i) * deltaAngle);
+
+                return count;
+            }
         }
 
         /// <summary>Relations of a circle perimeter and another geometric object.</summary>

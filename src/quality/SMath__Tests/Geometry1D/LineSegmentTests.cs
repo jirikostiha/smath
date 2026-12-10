@@ -92,4 +92,30 @@ public class LineSegmentTests
         Assert.Equal(1d, LineSegment.And.Point.Distance.FromPoints(3d, 3d, 4d));
         Assert.Equal(2d, LineSegment.And.Point.Distance.FromPoints(3d, 3d, 1d));
     }
+
+    [Fact]
+    public void Points_BufferMatchesEnumerable()
+    {
+        var buffer = new double[4];
+        var count = LineSegment.Points.Get(1d, 11d, 4, buffer);
+
+        Assert.Equal(4, count);
+        Assert.Equal(LineSegment.Points.Get(1d, 11d, 4).ToArray(), buffer[..count]);
+    }
+
+    [Fact]
+    public void Points_ShortBufferThrows()
+    {
+        var tooShort = new double[2];
+
+        Assert.Throws<ArgumentException>(() => LineSegment.Points.Get(0d, 1d, 3, tooShort));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Points_NonPositiveCountWritesNothing(int count)
+    {
+        Assert.Equal(0, LineSegment.Points.Get(0d, 1d, count, Span<double>.Empty));
+    }
 }

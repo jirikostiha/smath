@@ -37,4 +37,46 @@ public class Line_Benchmark
             sum += Line.And.Point.Distance.FromGeneralForm(line, (i, i + 1));
         return sum;
     }
+
+    private const int PointCount = 64;
+
+    private readonly (double X, double Y)[] _points = new (double X, double Y)[PointCount];
+
+    [Benchmark]
+    public double RayPoints_Enumerable()
+    {
+        double sum = 0;
+        foreach (var pt in Line.Ray.Points.Get(0.7, 1.5, PointCount))
+            sum += pt.X + pt.Y;
+        return sum;
+    }
+
+    [Benchmark]
+    public double RayPoints_Span()
+    {
+        Line.Ray.Points.Get(0.7, 1.5, PointCount, _points);
+        double sum = 0;
+        foreach (var pt in _points)
+            sum += pt.X + pt.Y;
+        return sum;
+    }
+
+    [Benchmark]
+    public double SegmentPoints_Enumerable()
+    {
+        double sum = 0;
+        foreach (var pt in Line.Segment.Points.Get((1.0, 2.0), (30.0, -7.0), PointCount))
+            sum += pt.X + pt.Y;
+        return sum;
+    }
+
+    [Benchmark]
+    public double SegmentPoints_Span()
+    {
+        Line.Segment.Points.Get((1.0, 2.0), (30.0, -7.0), PointCount, _points);
+        double sum = 0;
+        foreach (var pt in _points)
+            sum += pt.X + pt.Y;
+        return sum;
+    }
 }

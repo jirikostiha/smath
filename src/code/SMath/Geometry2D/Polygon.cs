@@ -432,6 +432,17 @@ public static class Polygon
             public static IEnumerable<(N X, N Y)> FromCircumradius<N>(N circumradius, int count)
                 where N : IFloatingPoint<N>, ITrigonometricFunctions<N>
                 => Circle.Perimeter.Points.FromRadius(circumradius, count);
+
+            /// <summary>
+            /// Write the vertices of a regular polygon centered in the origin from the +x axis
+            /// towards the +y axis and beyond into a destination buffer.
+            /// Allocation free alternative to the enumerable overload.
+            /// </summary>
+            /// <returns> Count of written vertices. </returns>
+            /// <exception cref="ArgumentException"> Destination is too short. </exception>
+            public static int FromCircumradius<N>(N circumradius, int count, Span<(N X, N Y)> destination)
+                where N : IFloatingPoint<N>, ITrigonometricFunctions<N>
+                => Circle.Perimeter.Points.FromRadius(circumradius, count, destination);
         }
 
         /// <summary>Perimeter or outline of a regular polygon.</summary>

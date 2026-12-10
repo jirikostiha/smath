@@ -52,12 +52,42 @@ public static class LineSegment
             if (count <= 0)
                 yield break;
 
-            var step = (point2 - point1) / N.CreateChecked(count + 1);
+            var step = Step(point1, point2, count);
             for (int i = 1; i <= count; i++)
-            {
-                yield return point1 + N.CreateChecked(i) * step;
-            }
+                yield return At(point1, step, i);
         }
+
+        /// <summary>
+        /// Write <paramref name="count"/> interior points on a 1D line segment determined by two points
+        /// into a destination buffer.
+        /// Allocation free alternative to the enumerable overload.
+        /// </summary>
+        /// <returns> Count of written points. </returns>
+        /// <exception cref="ArgumentException"> Destination is too short. </exception>
+        public static int Get<N>(N point1, N point2, int count, Span<N> destination)
+            where N : INumberBase<N>
+        {
+            if (count <= 0)
+                return 0;
+
+            // the count is known up front, so the capacity is checked once instead of on every write
+            if (destination.Length < count)
+                throw new ArgumentException("Destination is too short.", nameof(destination));
+
+            var step = Step(point1, point2, count);
+            for (int i = 1; i <= count; i++)
+                destination[i - 1] = At(point1, step, i);
+
+            return count;
+        }
+
+        private static N Step<N>(N point1, N point2, int count)
+            where N : INumberBase<N>
+            => (point2 - point1) / N.CreateChecked(count + 1);
+
+        private static N At<N>(N point1, N step, int index)
+            where N : INumberBase<N>
+            => point1 + N.CreateChecked(index) * step;
     }
 
     /// <summary>1D line segment and point investigations.</summary>
