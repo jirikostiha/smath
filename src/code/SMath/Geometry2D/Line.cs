@@ -227,13 +227,17 @@ public static class Line
             public static IEnumerable<(N X, N Y)> Get<N>(N angle, N step, int count)
                 where N : ITrigonometricFunctions<N>
             {
+                // the direction is the same for all points, so it is computed once
+                var direction = Circle.Perimeter.Point.FromAngle(N.One, angle);
                 for (int i = 1; i <= count; i++)
-                {
-                    var radius = N.CreateChecked(i) * step;
-                    yield return (
-                        Circle.Perimeter.Point.XFromAngle(radius, angle),
-                        Circle.Perimeter.Point.YFromAngle(radius, angle));
-                }
+                    yield return At(direction, step, i);
+            }
+
+            private static (N X, N Y) At<N>((N X, N Y) direction, N step, int index)
+                where N : INumberBase<N>
+            {
+                var radius = N.CreateChecked(index) * step;
+                return (radius * direction.X, radius * direction.Y);
             }
         }
     }
