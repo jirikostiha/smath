@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796895678099,
+  "lastUpdate": 1797536737744,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1422,6 +1422,54 @@ window.BENCHMARK_DATA = {
             "value": 24539.61691753681,
             "unit": "ns",
             "range": "± 4.367336271243078"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "8922b3c4952df138e8a1b5de1c1dde323d940c08",
+          "message": "product: bump to version 1.11.0",
+          "timestamp": "2026-12-17T20:24:34+01:00",
+          "tree_id": "cbfc67a2b378615e8a0a8de1929ce521114cefda",
+          "url": "https://github.com/jirikostiha/smath/commit/8922b3c4952df138e8a1b5de1c1dde323d940c08"
+        },
+        "date": 1797536737145,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Enumerable",
+            "value": 1698.271065711975,
+            "unit": "ns",
+            "range": "± 5.394257013152771"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Span",
+            "value": 1522.831399330726,
+            "unit": "ns",
+            "range": "± 2.901339312596115"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_Intersection",
+            "value": 12128.24696467473,
+            "unit": "ns",
+            "range": "± 3.2363156783875104"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_FromAngle",
+            "value": 246089.9922281901,
+            "unit": "ns",
+            "range": "± 217.44847676331455"
           }
         ]
       }
