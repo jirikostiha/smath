@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797536737744,
+  "lastUpdate": 1797570640985,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1470,6 +1470,42 @@ window.BENCHMARK_DATA = {
             "value": 246089.9922281901,
             "unit": "ns",
             "range": "± 217.44847676331455"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "45ca54d1df95538be9391b0698c6ce628a809207",
+          "message": "fix: FlowField - stop at a cycle or a step out of the grid\n\n- Next rejects out-of-grid step\n- Path rejects cycles\n- cover both with tests\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T05:52:50+01:00",
+          "tree_id": "afdbbfb930f3083dd82e7755c170862b43a176bd",
+          "url": "https://github.com/jirikostiha/smath/commit/45ca54d1df95538be9391b0698c6ce628a809207"
+        },
+        "date": 1797570640694,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.SMath",
+            "value": 26060.054545084637,
+            "unit": "ns",
+            "range": "± 187.36812385767882"
+          },
+          {
+            "name": "SMath.Functions1.PT_Hypotenuse_Benchmark.Double",
+            "value": 25803.26251627604,
+            "unit": "ns",
+            "range": "± 188.28607653330153"
           }
         ]
       }
