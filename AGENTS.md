@@ -1,5 +1,11 @@
 # Agent Instructions
 
+## Rules — always apply
+
+| File | Scope |
+|------|-------|
+| `.ai/rules/smath.rule.md` | namespaces, `FromX` and `Eval` naming, variants, generic math, guards |
+
 ## Skills
 
 Repository skills live in `.ai/skills/<name>/SKILL.md` (Agent Skills format) and load by their
