@@ -93,4 +93,22 @@ public class FlowFieldTests
         Assert.Equal((0, 0), path[^1]);
         Assert.Equal(9, path.Length);
     }
+
+    [Fact]
+    public void Path_OfCycle_Throws()
+    {
+        // east, then west: the two cells point at each other
+        var directions = new byte[] { 0, 4 };
+
+        Assert.Throws<ArgumentException>(() => FlowField.Path(directions, 2, (0, 0)).ToArray());
+    }
+
+    [Fact]
+    public void Next_OutOfGrid_Throws()
+    {
+        // the last cell of the first row points east, past the edge into the next row
+        var directions = new byte[] { 0, 0, GridDirection.None, GridDirection.None };
+
+        Assert.Throws<ArgumentException>(() => FlowField.Next(directions, 2, (1, 0)));
+    }
 }

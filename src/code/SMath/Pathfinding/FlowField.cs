@@ -76,32 +76,50 @@ public static class FlowField
 
     /// <summary>Cell the field leads to from a cell.</summary>
     /// <returns> The next cell or the very same cell if it is a target or unreachable. </returns>
+    /// <exception cref="ArgumentException"> The direction of the cell leads out of the grid. </exception>
     public static (int X, int Y) Next(ReadOnlySpan<byte> directions, int width, (int X, int Y) cell)
     {
-        var direction = directions[(cell.Y * width) + cell.X];
+        if (width <= 0)
+            throw new ArgumentOutOfRangeException(nameof(width), width, "Width must be positive.");
 
-        return direction == GridDirection.None
-            ? cell
-            : GridDirection.Step(cell, direction);
+        var direction = directions[(cell.Y * width) + cell.X];
+        if (direction == GridDirection.None)
+            return cell;
+
+        // a step past the edge would otherwise land in another row and read a wrong direction there
+        var next = GridDirection.Step(cell, direction);
+        if (!Grid.Contains(next, width, directions.Length / width))
+            throw new ArgumentException("The direction leads out of the grid.", nameof(directions));
+
+        return next;
     }
 
     /// <summary>
     /// Cells the field leads through from a cell towards a target.
     /// The start cell is included, the target cell is the last one.
     /// </summary>
+    /// <remarks>
+    /// A field from <see cref="FromDistances"/> of the same width descends the distances at every step, so the path
+    /// visits a cell at most once and ends. Any other content could lead in a cycle or out of the grid; the path stops
+    /// there with an exception instead of running forever or reading another row.
+    /// </remarks>
+    /// <exception cref="ArgumentException"> While enumerating, the directions lead in a cycle or out of the grid. </exception>
     public static IEnumerable<(int X, int Y)> Path(byte[] directions, int width, (int X, int Y) from)
     {
         ArgumentNullException.ThrowIfNull(directions);
 
         var cell = from;
 
-        while (true)
+        for (var visited = 1; ; visited++)
         {
             yield return cell;
 
             var next = Next(directions, width, cell);
             if (next == cell)
                 yield break;
+
+            if (visited == directions.Length)
+                throw new ArgumentException("The directions lead in a cycle.", nameof(directions));
 
             cell = next;
         }
