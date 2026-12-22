@@ -39,8 +39,10 @@ public static class Combinations
             yield break;
 
         for (var i = NInt.Zero; i < n - NInt.One; i++)
+        {
             for (var j = i + NInt.One; j < n; j++)
                 yield return (i, j);
+        }
     }
 
     /// <summary>Enumerate all index triples (i &lt; j &lt; k) drawn from [0, n).</summary>
@@ -52,9 +54,13 @@ public static class Combinations
             yield break;
 
         for (var i = NInt.Zero; i < n - two; i++)
+        {
             for (var j = i + NInt.One; j < n - NInt.One; j++)
+            {
                 for (var k = j + NInt.One; k < n; k++)
                     yield return (i, j, k);
+            }
+        }
     }
 
     /// <summary>Enumerate all index quadruples (i &lt; j &lt; k &lt; l) drawn from [0, n).</summary>
@@ -67,10 +73,16 @@ public static class Combinations
             yield break;
 
         for (var i = NInt.Zero; i < n - three; i++)
+        {
             for (var j = i + NInt.One; j < n - two; j++)
+            {
                 for (var k = j + NInt.One; k < n - NInt.One; k++)
+                {
                     for (var l = k + NInt.One; l < n; l++)
                         yield return (i, j, k, l);
+                }
+            }
+        }
     }
 
     /// <summary>

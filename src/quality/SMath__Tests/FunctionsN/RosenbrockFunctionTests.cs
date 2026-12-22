@@ -1,16 +1,14 @@
-using System;
-using System.Linq;
 using Xunit;
 
 namespace SMath.FunctionsN;
 
 public class RosenbrockFunctionTests
 {
-    private static readonly double[] Ones2 = [1d, 1d];
-    private static readonly double[] Origin2 = [0d, 0d];
-    private static readonly double[] Twos2 = [2d, 2d];
-    private static readonly double[] Ones3 = [1d, 1d, 1d];
-    private static readonly double[] Ramp3 = [0d, 1d, 2d];
+    private static readonly double[] s_ones2 = [1d, 1d];
+    private static readonly double[] s_origin2 = [0d, 0d];
+    private static readonly double[] s_twos2 = [2d, 2d];
+    private static readonly double[] s_ones3 = [1d, 1d, 1d];
+    private static readonly double[] s_ramp3 = [0d, 1d, 2d];
 
     [Fact]
     public void PlainTextFormula()
@@ -48,28 +46,28 @@ public class RosenbrockFunctionTests
     {
         Assert.Equal(
             RosenbrockFunction.GlobalMinimum<double>(),
-            RosenbrockFunction.Eval(new ReadOnlySpan<double>(Ones2)),
+            RosenbrockFunction.Eval(new ReadOnlySpan<double>(s_ones2)),
             6);
         Assert.Equal(
             RosenbrockFunction.GlobalMinimum<double>(),
-            RosenbrockFunction.Eval(new ReadOnlySpan<double>(Ones3)),
+            RosenbrockFunction.Eval(new ReadOnlySpan<double>(s_ones3)),
             6);
     }
 
     [Fact]
     public void Eval_Span()
     {
-        Assert.Equal(1d, RosenbrockFunction.Eval(new ReadOnlySpan<double>(Origin2)), 6);
-        Assert.Equal(401d, RosenbrockFunction.Eval(new ReadOnlySpan<double>(Twos2)), 6);
-        Assert.Equal(201d, RosenbrockFunction.Eval(new ReadOnlySpan<double>(Ramp3)), 6);
+        Assert.Equal(1d, RosenbrockFunction.Eval(new ReadOnlySpan<double>(s_origin2)), 6);
+        Assert.Equal(401d, RosenbrockFunction.Eval(new ReadOnlySpan<double>(s_twos2)), 6);
+        Assert.Equal(201d, RosenbrockFunction.Eval(new ReadOnlySpan<double>(s_ramp3)), 6);
     }
 
     [Fact]
     public void Eval_SpanMatchesEnumerable()
     {
         Assert.Equal(
-            RosenbrockFunction.Eval(Ramp3.AsEnumerable()),
-            RosenbrockFunction.Eval(new ReadOnlySpan<double>(Ramp3)),
+            RosenbrockFunction.Eval(s_ramp3.AsEnumerable()),
+            RosenbrockFunction.Eval(new ReadOnlySpan<double>(s_ramp3)),
             9);
     }
 

@@ -75,9 +75,11 @@ public static class PearsonCorrelation
         var shift = int.CreateChecked(lag);
         var accumulator = default(CoMomentAccumulator);
         for (int i = 0; i < aSequence.Count; i++)
+        {
             accumulator.Add(
                 double.CreateChecked(aSequence[i]),
                 double.CreateChecked(bSequence[ClampedIndex(i, shift, bSequence.Count)]));
+        }
 
         return accumulator.PearsonCoefficient;
     }
@@ -93,9 +95,11 @@ public static class PearsonCorrelation
         var shift = int.CreateChecked(lag);
         var accumulator = default(CoMomentAccumulator);
         for (int i = 0; i < aSequence.Length; i++)
+        {
             accumulator.Add(
                 double.CreateChecked(aSequence[i]),
                 double.CreateChecked(bSequence[ClampedIndex(i, shift, bSequence.Length)]));
+        }
 
         return accumulator.PearsonCoefficient;
     }
@@ -115,17 +119,21 @@ public static class PearsonCorrelation
             foreach (var lag in lags)
             {
                 if (lag >= NInt.Zero)
+                {
                     yield return (
                         lag,
                         PearsonCorrelation.Eval(
                             aSequence.Take(aSequence.Count - int.CreateChecked(lag)),
                             bSequence.Skip(int.CreateChecked(lag))));
+                }
                 else
+                {
                     yield return (
                         lag,
                         PearsonCorrelation.Eval(
                             aSequence.Skip(int.Abs(int.CreateChecked(lag))),
                             bSequence.Take(bSequence.Count - int.Abs(int.CreateChecked(lag)))));
+                }
             }
         }
 
@@ -191,17 +199,21 @@ public static class PearsonCorrelation
             foreach (var lag in lags)
             {
                 if (lag >= NInt.Zero)
+                {
                     yield return (
                         lag,
                         PearsonCorrelation.Eval(
                             sequence.Take(sequence.Count - int.CreateChecked(lag)),
                             sequence.Skip(int.CreateChecked(lag))));
+                }
                 else
+                {
                     yield return (
                         lag,
                         PearsonCorrelation.Eval(
                             sequence.Skip(int.Abs(int.CreateChecked(lag))),
                             sequence.Take(sequence.Count - int.Abs(int.CreateChecked(lag)))));
+                }
             }
         }
 

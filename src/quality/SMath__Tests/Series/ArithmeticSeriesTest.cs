@@ -28,9 +28,11 @@ public class ArithmeticSeriesTest
     public void Term_MatchesSummedSequence()
     {
         for (int n = 1; n <= 10; n++)
+        {
             Assert.Equal(
                 Summation.Eval(Sequences.ArithmeticSequence.Terms(2d, 3d, n)),
                 ArithmeticSeries.Term(2d, 3d, n));
+        }
     }
 
     [Fact]

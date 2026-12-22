@@ -13,14 +13,14 @@ using Xunit;
 /// </summary>
 public class SpanOverloadParityTests
 {
-    private static readonly double[] SampleA = [1.5, -2.25, 3d, 0d, 7.75, -4.5, 6d, 2.125];
-    private static readonly double[] SampleB = [-3d, 4.5, 1.25, 8d, -1.5, 2d, 5.25, 0.75];
+    private static readonly double[] s_sampleA = [1.5, -2.25, 3d, 0d, 7.75, -4.5, 6d, 2.125];
+    private static readonly double[] s_sampleB = [-3d, 4.5, 1.25, 8d, -1.5, 2d, 5.25, 0.75];
 
     [Fact]
     public void Product_SpanMatchesEnumerable()
     {
-        var fromEnumerable = Product.Eval(SampleA.AsEnumerable());
-        var fromSpan = Product.Eval<double>(SampleA.AsSpan());
+        var fromEnumerable = Product.Eval(s_sampleA.AsEnumerable());
+        var fromSpan = Product.Eval<double>(s_sampleA.AsSpan());
 
         Assert.Equal(fromEnumerable, fromSpan);
     }
@@ -28,10 +28,10 @@ public class SpanOverloadParityTests
     [Fact]
     public void Product_SpanReportsCount()
     {
-        var fromSpan = Product.Eval<double, int>(SampleA.AsSpan(), out var spanCount);
-        var fromEnumerable = Product.Eval<double, int>(SampleA.AsEnumerable(), out var enumerableCount);
+        var fromSpan = Product.Eval<double, int>(s_sampleA.AsSpan(), out var spanCount);
+        var fromEnumerable = Product.Eval<double, int>(s_sampleA.AsEnumerable(), out var enumerableCount);
 
-        Assert.Equal(SampleA.Length, spanCount);
+        Assert.Equal(s_sampleA.Length, spanCount);
         Assert.Equal(enumerableCount, spanCount);
         Assert.Equal(fromEnumerable, fromSpan);
     }
@@ -49,8 +49,8 @@ public class SpanOverloadParityTests
         double[] bounds = [0d, 2.5, 6d];
         var used = bounds.Take(boundCount).ToArray();
 
-        var fromEnumerable = Histogram.GetExclusive<double, int>(SampleA.AsEnumerable(), used);
-        var fromSpan = Histogram.GetExclusive<double, int>(SampleA.AsSpan(), used);
+        var fromEnumerable = Histogram.GetExclusive<double, int>(s_sampleA.AsEnumerable(), used);
+        var fromSpan = Histogram.GetExclusive<double, int>(s_sampleA.AsSpan(), used);
 
         Assert.Equal(fromEnumerable, fromSpan);
     }
@@ -64,8 +64,8 @@ public class SpanOverloadParityTests
         double[] bounds = [0d, 2.5, 6d];
         var used = bounds.Take(boundCount).ToArray();
 
-        var fromEnumerable = Histogram.GetInclusive<double, int>(SampleA.AsEnumerable(), used);
-        var fromSpan = Histogram.GetInclusive<double, int>(SampleA.AsSpan(), used);
+        var fromEnumerable = Histogram.GetInclusive<double, int>(s_sampleA.AsEnumerable(), used);
+        var fromSpan = Histogram.GetInclusive<double, int>(s_sampleA.AsSpan(), used);
 
         Assert.Equal(fromEnumerable, fromSpan);
     }
@@ -74,53 +74,53 @@ public class SpanOverloadParityTests
     public void Histogram_SpanCountsSumUpToDataLength()
     {
         double[] bounds = [0d, 2.5, 6d];
-        var bins = Histogram.GetExclusive<double, int>(SampleA.AsSpan(), bounds);
+        var bins = Histogram.GetExclusive<double, int>(s_sampleA.AsSpan(), bounds);
 
-        Assert.Equal(SampleA.Length, bins.Sum(bin => bin.Count));
+        Assert.Equal(s_sampleA.Length, bins.Sum(bin => bin.Count));
     }
 
     [Fact]
     public void Variance_SampleSpanMatchesEnumerable()
         => Assert.Equal(
-            Variance.Sample.Eval(SampleA.AsEnumerable()),
-            Variance.Sample.Eval<double>(SampleA.AsSpan()),
+            Variance.Sample.Eval(s_sampleA.AsEnumerable()),
+            Variance.Sample.Eval<double>(s_sampleA.AsSpan()),
             12);
 
     [Fact]
     public void Variance_PopulationSpanMatchesEnumerable()
         => Assert.Equal(
-            Variance.Population.Eval(SampleA.AsEnumerable()),
-            Variance.Population.Eval<double>(SampleA.AsSpan()),
+            Variance.Population.Eval(s_sampleA.AsEnumerable()),
+            Variance.Population.Eval<double>(s_sampleA.AsSpan()),
             12);
 
     [Fact]
     public void StandardDeviation_SampleSpanMatchesEnumerable()
         => Assert.Equal(
-            StandardDeviation.Sample.Eval(SampleA.AsEnumerable()),
-            StandardDeviation.Sample.Eval<double>(SampleA.AsSpan()),
+            StandardDeviation.Sample.Eval(s_sampleA.AsEnumerable()),
+            StandardDeviation.Sample.Eval<double>(s_sampleA.AsSpan()),
             12);
 
     [Fact]
     public void StandardDeviation_SampleIsSquareRootOfVariance()
         => Assert.Equal(
-            Math.Sqrt(Variance.Sample.Eval<double>(SampleA.AsSpan())),
-            StandardDeviation.Sample.Eval<double>(SampleA.AsSpan()),
+            Math.Sqrt(Variance.Sample.Eval<double>(s_sampleA.AsSpan())),
+            StandardDeviation.Sample.Eval<double>(s_sampleA.AsSpan()),
             12);
 
     [Fact]
     public void StandardDeviation_PopulationIsSquareRootOfVariance()
         => Assert.Equal(
-            Math.Sqrt(Variance.Population.Eval<double>(SampleA.AsSpan())),
-            StandardDeviation.Population.Eval<double>(SampleA.AsSpan()),
+            Math.Sqrt(Variance.Population.Eval<double>(s_sampleA.AsSpan())),
+            StandardDeviation.Population.Eval<double>(s_sampleA.AsSpan()),
             12);
 
     [Fact]
     public void Covariance_SpanMatchesEnumerable()
     {
-        var fromEnumerable = Covariance.Eval(SampleA.AsEnumerable(), SampleB.AsEnumerable(), out var count);
-        var fromSpan = Covariance.Eval<double>(SampleA.AsSpan(), SampleB.AsSpan());
+        var fromEnumerable = Covariance.Eval(s_sampleA.AsEnumerable(), s_sampleB.AsEnumerable(), out var count);
+        var fromSpan = Covariance.Eval<double>(s_sampleA.AsSpan(), s_sampleB.AsSpan());
 
-        Assert.Equal(SampleA.Length, count);
+        Assert.Equal(s_sampleA.Length, count);
         Assert.Equal(fromEnumerable, fromSpan, 12);
     }
 
@@ -128,8 +128,8 @@ public class SpanOverloadParityTests
     public void Covariance_LazySequenceIsEnumeratedOnlyOnce()
     {
         var enumerations = 0;
-        var lazyA = Probe(SampleA, () => enumerations++);
-        var lazyB = Probe(SampleB, () => enumerations++);
+        var lazyA = Probe(s_sampleA, () => enumerations++);
+        var lazyB = Probe(s_sampleB, () => enumerations++);
 
         Covariance.Eval(lazyA, lazyB, out _);
 
@@ -140,70 +140,70 @@ public class SpanOverloadParityTests
     [Fact]
     public void Covariance_InconsistentLengthThrows()
     {
-        var shorter = SampleB.Take(SampleB.Length - 1);
+        var shorter = s_sampleB.Take(s_sampleB.Length - 1);
 
-        Assert.Throws<ArgumentException>(() => Covariance.Eval(SampleA.AsEnumerable(), shorter, out _));
-        Assert.Throws<ArgumentException>(() => Covariance.Eval(shorter, SampleA.AsEnumerable(), out _));
+        Assert.Throws<ArgumentException>(() => Covariance.Eval(s_sampleA.AsEnumerable(), shorter, out _));
+        Assert.Throws<ArgumentException>(() => Covariance.Eval(shorter, s_sampleA.AsEnumerable(), out _));
     }
 
     [Fact]
     public void PearsonCorrelation_SpanMatchesEnumerable()
         => Assert.Equal(
-            PearsonCorrelation.Eval(SampleA.AsEnumerable(), SampleB.AsEnumerable()),
-            PearsonCorrelation.Eval<double>(SampleA.AsSpan(), SampleB.AsSpan()),
+            PearsonCorrelation.Eval(s_sampleA.AsEnumerable(), s_sampleB.AsEnumerable()),
+            PearsonCorrelation.Eval<double>(s_sampleA.AsSpan(), s_sampleB.AsSpan()),
             12);
 
     [Fact]
     public void PearsonCorrelation_InconsistentLengthThrows()
     {
-        var shorter = SampleB.Take(SampleB.Length - 1);
+        var shorter = s_sampleB.Take(s_sampleB.Length - 1);
 
-        Assert.Throws<ArgumentException>(() => PearsonCorrelation.Eval(SampleA.AsEnumerable(), shorter));
+        Assert.Throws<ArgumentException>(() => PearsonCorrelation.Eval(s_sampleA.AsEnumerable(), shorter));
     }
 
     [Fact]
     public void SpearmanRankCorrelation_SpanMatchesEnumerable()
         => Assert.Equal(
-            SpearmanRankCorrelation.Eval(SampleA.AsEnumerable(), SampleB.AsEnumerable()),
-            SpearmanRankCorrelation.Eval<double>(SampleA.AsSpan(), SampleB.AsSpan()),
+            SpearmanRankCorrelation.Eval(s_sampleA.AsEnumerable(), s_sampleB.AsEnumerable()),
+            SpearmanRankCorrelation.Eval<double>(s_sampleA.AsSpan(), s_sampleB.AsSpan()),
             12);
 
     [Fact]
     public void SpearmanRankCorrelation_InconsistentLengthThrows()
     {
-        var shorter = SampleB.Take(SampleB.Length - 1);
+        var shorter = s_sampleB.Take(s_sampleB.Length - 1);
 
-        Assert.Throws<ArgumentException>(() => SpearmanRankCorrelation.Eval(SampleA.AsEnumerable(), shorter));
+        Assert.Throws<ArgumentException>(() => SpearmanRankCorrelation.Eval(s_sampleA.AsEnumerable(), shorter));
     }
 
     [Fact]
     public void KendallCorrelation_SpanMatchesEnumerable()
         => Assert.Equal(
-            KendallCorrelation.Eval(SampleA.AsEnumerable(), SampleB.AsEnumerable()),
-            KendallCorrelation.Eval<double>(SampleA.AsSpan(), SampleB.AsSpan()),
+            KendallCorrelation.Eval(s_sampleA.AsEnumerable(), s_sampleB.AsEnumerable()),
+            KendallCorrelation.Eval<double>(s_sampleA.AsSpan(), s_sampleB.AsSpan()),
             12);
 
     [Fact]
     public void KendallCorrelation_InconsistentLengthThrows()
     {
-        var shorter = SampleB.Take(SampleB.Length - 1);
+        var shorter = s_sampleB.Take(s_sampleB.Length - 1);
 
-        Assert.Throws<ArgumentException>(() => KendallCorrelation.Eval(SampleA.AsEnumerable(), shorter));
+        Assert.Throws<ArgumentException>(() => KendallCorrelation.Eval(s_sampleA.AsEnumerable(), shorter));
     }
 
     [Fact]
     public void CramerCorrelation_SpanMatchesEnumerable()
         => Assert.Equal(
-            CramerCorrelation.Eval(SampleA.AsEnumerable(), SampleB.AsEnumerable()),
-            CramerCorrelation.Eval<double>(SampleA.AsSpan(), SampleB.AsSpan()),
+            CramerCorrelation.Eval(s_sampleA.AsEnumerable(), s_sampleB.AsEnumerable()),
+            CramerCorrelation.Eval<double>(s_sampleA.AsSpan(), s_sampleB.AsSpan()),
             12);
 
     [Fact]
     public void CramerCorrelation_InconsistentLengthThrows()
     {
-        var shorter = SampleB.Take(SampleB.Length - 1);
+        var shorter = s_sampleB.Take(s_sampleB.Length - 1);
 
-        Assert.Throws<ArgumentException>(() => CramerCorrelation.Eval(SampleA.AsEnumerable(), shorter));
+        Assert.Throws<ArgumentException>(() => CramerCorrelation.Eval(s_sampleA.AsEnumerable(), shorter));
     }
 
     [Fact]
@@ -211,8 +211,8 @@ public class SpanOverloadParityTests
     {
         foreach (var lag in new[] { -3, -1, 0, 1, 3 })
         {
-            var fromList = PearsonCorrelation.EvalPerf(SampleA, SampleB, lag);
-            var fromSpan = PearsonCorrelation.EvalPerf<double, int>(SampleA.AsSpan(), SampleB.AsSpan(), lag);
+            var fromList = PearsonCorrelation.EvalPerf(s_sampleA, s_sampleB, lag);
+            var fromSpan = PearsonCorrelation.EvalPerf<double, int>(s_sampleA.AsSpan(), s_sampleB.AsSpan(), lag);
 
             Assert.Equal(fromList, fromSpan, 12);
         }
@@ -223,10 +223,10 @@ public class SpanOverloadParityTests
     {
         int[] lags = [-2, -1, 0, 1, 2];
 
-        var expected = PearsonCorrelation.Cross.Eval(SampleA, SampleB, lags).ToArray();
+        var expected = PearsonCorrelation.Cross.Eval(s_sampleA, s_sampleB, lags).ToArray();
 
         var actual = new double[lags.Length];
-        var written = PearsonCorrelation.Cross.Eval<double, int>(SampleA, SampleB, lags, actual);
+        var written = PearsonCorrelation.Cross.Eval<double, int>(s_sampleA, s_sampleB, lags, actual);
 
         Assert.Equal(lags.Length, written);
         for (int i = 0; i < lags.Length; i++)
@@ -238,10 +238,10 @@ public class SpanOverloadParityTests
     {
         int[] lags = [-2, -1, 0, 1, 2];
 
-        var expected = PearsonCorrelation.Auto.Eval(SampleA, lags).ToArray();
+        var expected = PearsonCorrelation.Auto.Eval(s_sampleA, lags).ToArray();
 
         var actual = new double[lags.Length];
-        var written = PearsonCorrelation.Auto.Eval<double, int>(SampleA, lags, actual);
+        var written = PearsonCorrelation.Auto.Eval<double, int>(s_sampleA, lags, actual);
 
         Assert.Equal(lags.Length, written);
         for (int i = 0; i < lags.Length; i++)
@@ -253,10 +253,10 @@ public class SpanOverloadParityTests
     {
         int[] lags = [-2, -1, 0, 1, 2];
 
-        var expected = PearsonCorrelation.Cross.EvalPerf(SampleA, SampleB, lags).ToArray();
+        var expected = PearsonCorrelation.Cross.EvalPerf(s_sampleA, s_sampleB, lags).ToArray();
 
         var actual = new double[lags.Length];
-        var written = PearsonCorrelation.Cross.EvalPerf<double, int>(SampleA, SampleB, lags, actual);
+        var written = PearsonCorrelation.Cross.EvalPerf<double, int>(s_sampleA, s_sampleB, lags, actual);
 
         Assert.Equal(lags.Length, written);
         for (int i = 0; i < lags.Length; i++)
@@ -268,10 +268,10 @@ public class SpanOverloadParityTests
     {
         int[] lags = [-2, -1, 0, 1, 2];
 
-        var expected = PearsonCorrelation.Auto.EvalPerf(SampleA, lags).ToArray();
+        var expected = PearsonCorrelation.Auto.EvalPerf(s_sampleA, lags).ToArray();
 
         var actual = new double[lags.Length];
-        var written = PearsonCorrelation.Auto.EvalPerf<double, int>(SampleA, lags, actual);
+        var written = PearsonCorrelation.Auto.EvalPerf<double, int>(s_sampleA, lags, actual);
 
         Assert.Equal(lags.Length, written);
         for (int i = 0; i < lags.Length; i++)
@@ -283,7 +283,7 @@ public class SpanOverloadParityTests
     {
         int[] lags = [0];
         var actual = new double[1];
-        PearsonCorrelation.Auto.Eval<double, int>(SampleA, lags, actual);
+        PearsonCorrelation.Auto.Eval<double, int>(s_sampleA, lags, actual);
 
         Assert.Equal(1d, actual[0], 12);
     }
@@ -295,7 +295,7 @@ public class SpanOverloadParityTests
         var tooShort = new double[lags.Length - 1];
 
         Assert.Throws<ArgumentException>(() =>
-            PearsonCorrelation.Cross.Eval<double, int>(SampleA, SampleB, lags, tooShort));
+            PearsonCorrelation.Cross.Eval<double, int>(s_sampleA, s_sampleB, lags, tooShort));
     }
 
     [Theory]
@@ -308,9 +308,11 @@ public class SpanOverloadParityTests
         Assert.Equal(expected, Point2.ManhattanCircleCount(distance));
 
         if (distance > 0)
+        {
             Assert.Equal(
                 expected,
                 Point2.CoordinatesAtManhattanDistance((0, 0), distance).Count());
+        }
     }
 
     [Theory]
@@ -335,9 +337,11 @@ public class SpanOverloadParityTests
         Assert.Equal(expected, Point2.ChebyshevRingCount(distance));
 
         if (distance > 0)
+        {
             Assert.Equal(
                 expected,
                 Point2.CoordinatesAtChebyshevDistance((0, 0), distance).Count());
+        }
     }
 
     [Theory]

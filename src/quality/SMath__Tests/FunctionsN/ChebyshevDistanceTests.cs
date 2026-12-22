@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using SMath.Geometry2D;
 using Xunit;
 
@@ -7,10 +5,10 @@ namespace SMath.FunctionsN;
 
 public class ChebyshevDistanceTests
 {
-    private static readonly double[] Point = [3d, -4d];
-    private static readonly double[] PointA = [1d, 2d];
-    private static readonly double[] PointB = [4d, 6d];
-    private static readonly double[] Shorter = [1d];
+    private static readonly double[] s_point = [3d, -4d];
+    private static readonly double[] s_pointA = [1d, 2d];
+    private static readonly double[] s_pointB = [4d, 6d];
+    private static readonly double[] s_shorter = [1d];
 
     [Fact]
     public void PlainTextFormula()
@@ -21,7 +19,7 @@ public class ChebyshevDistanceTests
     [Fact]
     public void Eval_FromOrigin_Span()
     {
-        Assert.Equal(4d, ChebyshevDistance.Eval(new ReadOnlySpan<double>(Point)));
+        Assert.Equal(4d, ChebyshevDistance.Eval(new ReadOnlySpan<double>(s_point)));
         Assert.Equal(3d, ChebyshevDistance.Eval<double>([1d, -2d, 3d]));
         Assert.Equal(0d, ChebyshevDistance.Eval<double>([]));
     }
@@ -36,22 +34,22 @@ public class ChebyshevDistanceTests
     public void Eval_FromOrigin_SpanMatchesEnumerable()
     {
         Assert.Equal(
-            ChebyshevDistance.Eval(Point.AsEnumerable()),
-            ChebyshevDistance.Eval(new ReadOnlySpan<double>(Point)));
+            ChebyshevDistance.Eval(s_point.AsEnumerable()),
+            ChebyshevDistance.Eval(new ReadOnlySpan<double>(s_point)));
     }
 
     [Fact]
     public void Eval_TwoPoints_Span()
     {
-        Assert.Equal(4d, ChebyshevDistance.Eval(new ReadOnlySpan<double>(PointA), new ReadOnlySpan<double>(PointB)));
+        Assert.Equal(4d, ChebyshevDistance.Eval(new ReadOnlySpan<double>(s_pointA), new ReadOnlySpan<double>(s_pointB)));
     }
 
     [Fact]
     public void Eval_TwoPoints_SpanMatchesEnumerable()
     {
         Assert.Equal(
-            ChebyshevDistance.Eval(PointA.AsEnumerable(), PointB.AsEnumerable()),
-            ChebyshevDistance.Eval(new ReadOnlySpan<double>(PointA), new ReadOnlySpan<double>(PointB)));
+            ChebyshevDistance.Eval(s_pointA.AsEnumerable(), s_pointB.AsEnumerable()),
+            ChebyshevDistance.Eval(new ReadOnlySpan<double>(s_pointA), new ReadOnlySpan<double>(s_pointB)));
     }
 
     [Fact]
@@ -59,15 +57,15 @@ public class ChebyshevDistanceTests
     {
         Assert.Equal(
             Point2.ChebyshevDistance((1d, 2d), (4d, 6d)),
-            ChebyshevDistance.Eval(new ReadOnlySpan<double>(PointA), new ReadOnlySpan<double>(PointB)));
+            ChebyshevDistance.Eval(new ReadOnlySpan<double>(s_pointA), new ReadOnlySpan<double>(s_pointB)));
     }
 
     [Fact]
     public void Eval_InconsistentLengthThrows()
     {
         Assert.Throws<ArgumentException>(() =>
-            ChebyshevDistance.Eval(new ReadOnlySpan<double>(PointA), new ReadOnlySpan<double>(Shorter)));
+            ChebyshevDistance.Eval(new ReadOnlySpan<double>(s_pointA), new ReadOnlySpan<double>(s_shorter)));
         Assert.Throws<ArgumentException>(() =>
-            ChebyshevDistance.Eval(PointA.AsEnumerable(), Shorter.AsEnumerable()));
+            ChebyshevDistance.Eval(s_pointA.AsEnumerable(), s_shorter.AsEnumerable()));
     }
 }

@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using SMath.Geometry2D;
 using Xunit;
 
@@ -7,10 +5,10 @@ namespace SMath.FunctionsN;
 
 public class EuclideanDistanceTests
 {
-    private static readonly double[] Point = [3d, 4d];
-    private static readonly double[] PointA = [1d, 2d];
-    private static readonly double[] PointB = [4d, 6d];
-    private static readonly double[] Shorter = [1d];
+    private static readonly double[] s_point = [3d, 4d];
+    private static readonly double[] s_pointA = [1d, 2d];
+    private static readonly double[] s_pointB = [4d, 6d];
+    private static readonly double[] s_shorter = [1d];
 
     [Fact]
     public void PlainTextFormula()
@@ -21,7 +19,7 @@ public class EuclideanDistanceTests
     [Fact]
     public void Eval_FromOrigin_Span()
     {
-        Assert.Equal(5d, EuclideanDistance.Eval(new ReadOnlySpan<double>(Point)), 6);
+        Assert.Equal(5d, EuclideanDistance.Eval(new ReadOnlySpan<double>(s_point)), 6);
         Assert.Equal(3d, EuclideanDistance.Eval<double>([1d, 2d, 2d]), 6);
         Assert.Equal(0d, EuclideanDistance.Eval<double>([]), 6);
     }
@@ -30,8 +28,8 @@ public class EuclideanDistanceTests
     public void Eval_FromOrigin_SpanMatchesEnumerable()
     {
         Assert.Equal(
-            EuclideanDistance.Eval(Point.AsEnumerable()),
-            EuclideanDistance.Eval(new ReadOnlySpan<double>(Point)));
+            EuclideanDistance.Eval(s_point.AsEnumerable()),
+            EuclideanDistance.Eval(new ReadOnlySpan<double>(s_point)));
     }
 
     [Fact]
@@ -39,7 +37,7 @@ public class EuclideanDistanceTests
     {
         Assert.Equal(
             5d,
-            EuclideanDistance.Eval(new ReadOnlySpan<double>(PointA), new ReadOnlySpan<double>(PointB)),
+            EuclideanDistance.Eval(new ReadOnlySpan<double>(s_pointA), new ReadOnlySpan<double>(s_pointB)),
             6);
     }
 
@@ -47,8 +45,8 @@ public class EuclideanDistanceTests
     public void Eval_TwoPoints_SpanMatchesEnumerable()
     {
         Assert.Equal(
-            EuclideanDistance.Eval(PointA.AsEnumerable(), PointB.AsEnumerable()),
-            EuclideanDistance.Eval(new ReadOnlySpan<double>(PointA), new ReadOnlySpan<double>(PointB)));
+            EuclideanDistance.Eval(s_pointA.AsEnumerable(), s_pointB.AsEnumerable()),
+            EuclideanDistance.Eval(new ReadOnlySpan<double>(s_pointA), new ReadOnlySpan<double>(s_pointB)));
     }
 
     [Fact]
@@ -56,7 +54,7 @@ public class EuclideanDistanceTests
     {
         Assert.Equal(
             Point2.Distance((1d, 2d), (4d, 6d)),
-            EuclideanDistance.Eval(new ReadOnlySpan<double>(PointA), new ReadOnlySpan<double>(PointB)),
+            EuclideanDistance.Eval(new ReadOnlySpan<double>(s_pointA), new ReadOnlySpan<double>(s_pointB)),
             9);
     }
 
@@ -64,8 +62,8 @@ public class EuclideanDistanceTests
     public void Eval_InconsistentLengthThrows()
     {
         Assert.Throws<ArgumentException>(() =>
-            EuclideanDistance.Eval(new ReadOnlySpan<double>(PointA), new ReadOnlySpan<double>(Shorter)));
+            EuclideanDistance.Eval(new ReadOnlySpan<double>(s_pointA), new ReadOnlySpan<double>(s_shorter)));
         Assert.Throws<ArgumentException>(() =>
-            EuclideanDistance.Eval(PointA.AsEnumerable(), Shorter.AsEnumerable()));
+            EuclideanDistance.Eval(s_pointA.AsEnumerable(), s_shorter.AsEnumerable()));
     }
 }

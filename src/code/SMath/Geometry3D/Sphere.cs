@@ -218,7 +218,9 @@ public static class Sphere
                         if (centerDistance == N.Zero
                             || centerDistance > radius + otherRadius
                             || centerDistance < N.Abs(radius - otherRadius))
+                        {
                             return null;
+                        }
 
                         // distance from the center to the plane of the circle along the center-to-center direction
                         var a = ((centerDistance * centerDistance) + (radius * radius) - (otherRadius * otherRadius))

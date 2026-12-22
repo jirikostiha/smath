@@ -1,15 +1,13 @@
-using System;
-using System.Linq;
 using Xunit;
 
 namespace SMath.FunctionsN;
 
 public class RastriginFunctionTests
 {
-    private static readonly double[] Origin2 = [0d, 0d];
-    private static readonly double[] Ones2 = [1d, 1d];
-    private static readonly double[] Halves2 = [0.5d, 0.5d];
-    private static readonly double[] Integers3 = [1d, 2d, 3d];
+    private static readonly double[] s_origin2 = [0d, 0d];
+    private static readonly double[] s_ones2 = [1d, 1d];
+    private static readonly double[] s_halves2 = [0.5d, 0.5d];
+    private static readonly double[] s_integers3 = [1d, 2d, 3d];
 
     [Fact]
     public void PlainTextFormula()
@@ -28,24 +26,24 @@ public class RastriginFunctionTests
     {
         Assert.Equal(
             RastriginFunction.GlobalMinimum<double>(),
-            RastriginFunction.Eval(new ReadOnlySpan<double>(Origin2)),
+            RastriginFunction.Eval(new ReadOnlySpan<double>(s_origin2)),
             6);
     }
 
     [Fact]
     public void Eval_Span()
     {
-        Assert.Equal(2d, RastriginFunction.Eval(new ReadOnlySpan<double>(Ones2)), 6);
-        Assert.Equal(40.5d, RastriginFunction.Eval(new ReadOnlySpan<double>(Halves2)), 6);
-        Assert.Equal(14d, RastriginFunction.Eval(new ReadOnlySpan<double>(Integers3)), 6);
+        Assert.Equal(2d, RastriginFunction.Eval(new ReadOnlySpan<double>(s_ones2)), 6);
+        Assert.Equal(40.5d, RastriginFunction.Eval(new ReadOnlySpan<double>(s_halves2)), 6);
+        Assert.Equal(14d, RastriginFunction.Eval(new ReadOnlySpan<double>(s_integers3)), 6);
     }
 
     [Fact]
     public void Eval_SpanMatchesEnumerable()
     {
         Assert.Equal(
-            RastriginFunction.Eval(Integers3.AsEnumerable()),
-            RastriginFunction.Eval(new ReadOnlySpan<double>(Integers3)),
+            RastriginFunction.Eval(s_integers3.AsEnumerable()),
+            RastriginFunction.Eval(new ReadOnlySpan<double>(s_integers3)),
             9);
     }
 
@@ -53,8 +51,8 @@ public class RastriginFunctionTests
     public void Eval_WithExplicitAmplitude()
     {
         Assert.Equal(
-            RastriginFunction.Eval(new ReadOnlySpan<double>(Integers3)),
-            RastriginFunction.Eval(new ReadOnlySpan<double>(Integers3), 10d),
+            RastriginFunction.Eval(new ReadOnlySpan<double>(s_integers3)),
+            RastriginFunction.Eval(new ReadOnlySpan<double>(s_integers3), 10d),
             9);
     }
 

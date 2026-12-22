@@ -56,7 +56,9 @@ public static class FlowField
                     // a diagonal step past it slips through the corner the search refused
                     if (keepOffCorners && !GridDirection.IsAxial(direction)
                         && (distances[(y * width) + nx] == int.MaxValue || distances[(ny * width) + x] == int.MaxValue))
+                    {
                         continue;
+                    }
 
                     var neighborDistance = distances[(ny * width) + nx];
                     if (neighborDistance < bestDistance)

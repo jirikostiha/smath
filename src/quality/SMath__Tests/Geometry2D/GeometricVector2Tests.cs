@@ -1,4 +1,3 @@
-using System;
 using Xunit;
 
 namespace SMath.Geometry2D;

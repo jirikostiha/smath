@@ -1,12 +1,10 @@
-using System;
-using System.Linq;
 using Xunit;
 
 namespace SMath.Functions1;
 
 public class PolynomialTests
 {
-    private static readonly double[] Quadratic = [1d, -3d, 2d];
+    private static readonly double[] s_quadratic = [1d, -3d, 2d];
 
     [Fact]
     public void PlainTextFormula()
@@ -21,7 +19,7 @@ public class PolynomialTests
     [InlineData(-1d, 6d)]
     public void Eval_Span(double x, double expected)
     {
-        Assert.Equal(expected, Polynomial.Eval(x, new ReadOnlySpan<double>(Quadratic)), 6);
+        Assert.Equal(expected, Polynomial.Eval(x, new ReadOnlySpan<double>(s_quadratic)), 6);
     }
 
     [Theory]
@@ -31,7 +29,7 @@ public class PolynomialTests
     [InlineData(-1d, 6d)]
     public void Eval_Enumerable(double x, double expected)
     {
-        Assert.Equal(expected, Polynomial.Eval(x, Quadratic.AsEnumerable()), 6);
+        Assert.Equal(expected, Polynomial.Eval(x, s_quadratic.AsEnumerable()), 6);
     }
 
     [Fact]
@@ -52,7 +50,7 @@ public class PolynomialTests
     [InlineData(-1d, -7d)]
     public void DerivativeEval_Span(double x, double expected)
     {
-        Assert.Equal(expected, Polynomial.DerivativeEval(x, new ReadOnlySpan<double>(Quadratic)), 6);
+        Assert.Equal(expected, Polynomial.DerivativeEval(x, new ReadOnlySpan<double>(s_quadratic)), 6);
     }
 
     [Theory]
@@ -61,13 +59,13 @@ public class PolynomialTests
     [InlineData(-1d, -7d)]
     public void DerivativeEval_Enumerable(double x, double expected)
     {
-        Assert.Equal(expected, Polynomial.DerivativeEval(x, Quadratic.AsEnumerable()), 6);
+        Assert.Equal(expected, Polynomial.DerivativeEval(x, s_quadratic.AsEnumerable()), 6);
     }
 
     [Fact]
     public void Degree()
     {
-        Assert.Equal(2, Polynomial.Degree(new ReadOnlySpan<double>(Quadratic)));
+        Assert.Equal(2, Polynomial.Degree(new ReadOnlySpan<double>(s_quadratic)));
         Assert.Equal(1, Polynomial.Degree<double>([1d, -3d, 0d]));
         Assert.Equal(-1, Polynomial.Degree<double>([0d, 0d]));
         Assert.Equal(-1, Polynomial.Degree<double>([]));
@@ -76,7 +74,7 @@ public class PolynomialTests
     [Fact]
     public void DerivativeCoefficients()
     {
-        Assert.Equal(new[] { -3d, 4d }, Polynomial.DerivativeCoefficients(new ReadOnlySpan<double>(Quadratic)));
+        Assert.Equal(new[] { -3d, 4d }, Polynomial.DerivativeCoefficients(new ReadOnlySpan<double>(s_quadratic)));
         Assert.Empty(Polynomial.DerivativeCoefficients<double>([5d]));
     }
 

@@ -1,5 +1,4 @@
-﻿using SMath.Geometry3D;
-using Xunit;
+﻿using Xunit;
 
 namespace SMath.Geometry3D;
 

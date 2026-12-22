@@ -1,4 +1,3 @@
-using SMath;
 using Xunit;
 
 namespace SMath;

@@ -250,7 +250,9 @@ public static class Circle
                         if (centerDistance == N.Zero
                             || centerDistance > radius + otherRadius
                             || centerDistance < N.Abs(radius - otherRadius))
+                        {
                             return null;
+                        }
 
                         // distance from the center to the radical line along the center-to-center direction
                         var a = ((centerDistance * centerDistance) + (radius * radius) - (otherRadius * otherRadius))

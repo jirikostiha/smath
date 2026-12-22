@@ -353,8 +353,10 @@ public static class Point2
         var maxY = center.Y + distance;
 
         for (var x = minX; x <= maxX; x++)
+        {
             for (var y = minY; y <= maxY; y++)
                 yield return (x, y);
+        }
     }
 
     /// <summary>
@@ -375,8 +377,10 @@ public static class Point2
         var maxY = NInt.Min(center.Y + distance, topLimit.Y);
 
         for (var x = minX; x <= maxX; x++)
+        {
             for (var y = minY; y <= maxY; y++)
                 yield return (x, y);
+        }
     }
 
     /// <summary>
@@ -676,8 +680,10 @@ public static class Point2
 
         var count = 0;
         for (var x = minX; x <= maxX; x++)
+        {
             for (var y = minY; y <= maxY; y++)
                 destination[count++] = (x, y);
+        }
 
         return count;
     }

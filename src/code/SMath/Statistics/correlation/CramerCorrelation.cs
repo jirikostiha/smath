@@ -69,12 +69,14 @@ public static class CramerCorrelation
         // Pearson chi-squared statistic, every marginal total is positive by construction
         var chiSquared = 0d;
         for (int r = 0; r < rows; r++)
+        {
             for (int c = 0; c < cols; c++)
             {
                 var expected = (double)rowTotals[r] * colTotals[c] / n;
                 var diff = table[r, c] - expected;
                 chiSquared += diff * diff / expected;
             }
+        }
 
         // a single category variable carries no association to measure, the coefficient is undefined then
         var minDimension = Math.Min(rows - 1, cols - 1);

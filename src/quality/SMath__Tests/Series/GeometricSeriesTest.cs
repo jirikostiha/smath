@@ -34,9 +34,11 @@ public class GeometricSeriesTest
     public void Term_MatchesSummedSequence()
     {
         for (int n = 1; n <= 10; n++)
+        {
             Assert.Equal(
                 Summation.Eval(Sequences.GeometricSequence.Terms(3d, 2d, n)),
                 GeometricSeries.Term(3d, 2d, n));
+        }
     }
 
     [Fact]

@@ -1,20 +1,17 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Xunit;
 
 namespace SMath.Geometry2D;
 
 public class PolygonTests
 {
-    private static readonly (double X, double Y)[] UnitSquare
+    private static readonly (double X, double Y)[] s_unitSquare
         = [(0d, 0d), (1d, 0d), (1d, 1d), (0d, 1d)];
 
-    private static readonly (double X, double Y)[] RightTriangle
+    private static readonly (double X, double Y)[] s_rightTriangle
         = [(0d, 0d), (4d, 0d), (0d, 3d)];
 
     /// <summary> An arrowhead pointing to +y, the notch in the middle of its bottom edge is outside. </summary>
-    private static readonly (double X, double Y)[] Arrow
+    private static readonly (double X, double Y)[] s_arrow
         = [(0d, 0d), (2d, 4d), (4d, 0d), (2d, 1d)];
 
     private static IEnumerable<(double X, double Y)> AsSequence((double X, double Y)[] vertices)
@@ -52,12 +49,12 @@ public class PolygonTests
     [Fact]
     public void Perimeter_Length_FromVertices()
     {
-        Assert.Equal(4d, Polygon.Perimeter.Length.FromVertices(AsSequence(UnitSquare)), 6);
-        Assert.Equal(4d, Polygon.Perimeter.Length.FromVertices(AsSpan(UnitSquare)), 6);
+        Assert.Equal(4d, Polygon.Perimeter.Length.FromVertices(AsSequence(s_unitSquare)), 6);
+        Assert.Equal(4d, Polygon.Perimeter.Length.FromVertices(AsSpan(s_unitSquare)), 6);
 
         // 3-4-5 right triangle
-        Assert.Equal(12d, Polygon.Perimeter.Length.FromVertices(AsSequence(RightTriangle)), 6);
-        Assert.Equal(12d, Polygon.Perimeter.Length.FromVertices(AsSpan(RightTriangle)), 6);
+        Assert.Equal(12d, Polygon.Perimeter.Length.FromVertices(AsSequence(s_rightTriangle)), 6);
+        Assert.Equal(12d, Polygon.Perimeter.Length.FromVertices(AsSpan(s_rightTriangle)), 6);
     }
 
     [Fact]
@@ -75,17 +72,17 @@ public class PolygonTests
     [Fact]
     public void Region_Area_FromVertices()
     {
-        Assert.Equal(1d, Polygon.Region.Area.FromVertices(AsSequence(UnitSquare)), 6);
-        Assert.Equal(1d, Polygon.Region.Area.FromVertices(AsSpan(UnitSquare)), 6);
+        Assert.Equal(1d, Polygon.Region.Area.FromVertices(AsSequence(s_unitSquare)), 6);
+        Assert.Equal(1d, Polygon.Region.Area.FromVertices(AsSpan(s_unitSquare)), 6);
 
-        Assert.Equal(6d, Polygon.Region.Area.FromVertices(AsSequence(RightTriangle)), 6);
-        Assert.Equal(6d, Polygon.Region.Area.FromVertices(AsSpan(RightTriangle)), 6);
+        Assert.Equal(6d, Polygon.Region.Area.FromVertices(AsSequence(s_rightTriangle)), 6);
+        Assert.Equal(6d, Polygon.Region.Area.FromVertices(AsSpan(s_rightTriangle)), 6);
     }
 
     [Fact]
     public void Region_Area_IsIndependentOfOrientation()
     {
-        var clockwise = AsSequence(UnitSquare).Reverse().ToArray();
+        var clockwise = AsSequence(s_unitSquare).Reverse().ToArray();
 
         Assert.Equal(1d, Polygon.Region.Area.FromVertices(AsSequence(clockwise)), 6);
         Assert.Equal(1d, Polygon.Region.Area.FromVertices(AsSpan(clockwise)), 6);
@@ -94,10 +91,10 @@ public class PolygonTests
     [Fact]
     public void Region_Area_Signed_FollowsOrientation()
     {
-        var clockwise = AsSequence(UnitSquare).Reverse().ToArray();
+        var clockwise = AsSequence(s_unitSquare).Reverse().ToArray();
 
-        Assert.Equal(1d, Polygon.Region.Area.SignedFromVertices(AsSequence(UnitSquare)), 6);
-        Assert.Equal(1d, Polygon.Region.Area.SignedFromVertices(AsSpan(UnitSquare)), 6);
+        Assert.Equal(1d, Polygon.Region.Area.SignedFromVertices(AsSequence(s_unitSquare)), 6);
+        Assert.Equal(1d, Polygon.Region.Area.SignedFromVertices(AsSpan(s_unitSquare)), 6);
         Assert.Equal(-1d, Polygon.Region.Area.SignedFromVertices(AsSequence(clockwise)), 6);
         Assert.Equal(-1d, Polygon.Region.Area.SignedFromVertices(AsSpan(clockwise)), 6);
     }
@@ -117,10 +114,10 @@ public class PolygonTests
     [Fact]
     public void Region_Centroid_FromVertices()
     {
-        Assert.Equal((0.5d, 0.5d), Polygon.Region.Centroid.FromVertices(AsSequence(UnitSquare)));
-        Assert.Equal((0.5d, 0.5d), Polygon.Region.Centroid.FromVertices(AsSpan(UnitSquare)));
+        Assert.Equal((0.5d, 0.5d), Polygon.Region.Centroid.FromVertices(AsSequence(s_unitSquare)));
+        Assert.Equal((0.5d, 0.5d), Polygon.Region.Centroid.FromVertices(AsSpan(s_unitSquare)));
 
-        var centroid = Polygon.Region.Centroid.FromVertices(AsSequence(RightTriangle));
+        var centroid = Polygon.Region.Centroid.FromVertices(AsSequence(s_rightTriangle));
         Assert.Equal(4d / 3d, centroid.X, 6);
         Assert.Equal(1d, centroid.Y, 6);
     }
@@ -152,8 +149,8 @@ public class PolygonTests
     [InlineData(-1d, -1d, false)]
     public void Contains_Square(double x, double y, bool expected)
     {
-        Assert.Equal(expected, Polygon.Contains(AsSequence(UnitSquare), (x, y)));
-        Assert.Equal(expected, Polygon.Contains(AsSpan(UnitSquare), (x, y)));
+        Assert.Equal(expected, Polygon.Contains(AsSequence(s_unitSquare), (x, y)));
+        Assert.Equal(expected, Polygon.Contains(AsSpan(s_unitSquare), (x, y)));
     }
 
     [Theory]
@@ -162,8 +159,8 @@ public class PolygonTests
     [InlineData(-0.5d, 1d, false)]
     public void Contains_Triangle(double x, double y, bool expected)
     {
-        Assert.Equal(expected, Polygon.Contains(AsSequence(RightTriangle), (x, y)));
-        Assert.Equal(expected, Polygon.Contains(AsSpan(RightTriangle), (x, y)));
+        Assert.Equal(expected, Polygon.Contains(AsSequence(s_rightTriangle), (x, y)));
+        Assert.Equal(expected, Polygon.Contains(AsSpan(s_rightTriangle), (x, y)));
     }
 
     [Theory]
@@ -172,8 +169,8 @@ public class PolygonTests
     [InlineData(1d, 1.5d, true)]
     public void Contains_ConcavePolygon(double x, double y, bool expected)
     {
-        Assert.Equal(expected, Polygon.Contains(AsSequence(Arrow), (x, y)));
-        Assert.Equal(expected, Polygon.Contains(AsSpan(Arrow), (x, y)));
+        Assert.Equal(expected, Polygon.Contains(AsSequence(s_arrow), (x, y)));
+        Assert.Equal(expected, Polygon.Contains(AsSpan(s_arrow), (x, y)));
     }
 
     [Fact]

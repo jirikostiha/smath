@@ -1,14 +1,12 @@
-using System;
-using System.Linq;
 using Xunit;
 
 namespace SMath.FunctionsN;
 
 public class HammingDistanceTests
 {
-    private static readonly string[] SequenceA = ["a", "b", "c", "d"];
-    private static readonly string[] SequenceB = ["a", "x", "c", "y"];
-    private static readonly string[] Shorter = ["a", "b"];
+    private static readonly string[] s_sequenceA = ["a", "b", "c", "d"];
+    private static readonly string[] s_sequenceB = ["a", "x", "c", "y"];
+    private static readonly string[] s_shorter = ["a", "b"];
 
     [Fact]
     public void PlainTextFormula()
@@ -21,10 +19,10 @@ public class HammingDistanceTests
     {
         Assert.Equal(
             2,
-            HammingDistance.Eval(new ReadOnlySpan<string>(SequenceA), new ReadOnlySpan<string>(SequenceB)));
+            HammingDistance.Eval(new ReadOnlySpan<string>(s_sequenceA), new ReadOnlySpan<string>(s_sequenceB)));
         Assert.Equal(
             0,
-            HammingDistance.Eval(new ReadOnlySpan<string>(SequenceA), new ReadOnlySpan<string>(SequenceA)));
+            HammingDistance.Eval(new ReadOnlySpan<string>(s_sequenceA), new ReadOnlySpan<string>(s_sequenceA)));
         Assert.Equal(0, HammingDistance.Eval<string>([], []));
     }
 
@@ -32,8 +30,8 @@ public class HammingDistanceTests
     public void Eval_SpanMatchesEnumerable()
     {
         Assert.Equal(
-            HammingDistance.Eval(SequenceA.AsEnumerable(), SequenceB.AsEnumerable()),
-            HammingDistance.Eval(new ReadOnlySpan<string>(SequenceA), new ReadOnlySpan<string>(SequenceB)));
+            HammingDistance.Eval(s_sequenceA.AsEnumerable(), s_sequenceB.AsEnumerable()),
+            HammingDistance.Eval(new ReadOnlySpan<string>(s_sequenceA), new ReadOnlySpan<string>(s_sequenceB)));
     }
 
     [Fact]
@@ -55,8 +53,8 @@ public class HammingDistanceTests
     public void Eval_InconsistentLengthThrows()
     {
         Assert.Throws<ArgumentException>(() =>
-            HammingDistance.Eval(new ReadOnlySpan<string>(SequenceA), new ReadOnlySpan<string>(Shorter)));
+            HammingDistance.Eval(new ReadOnlySpan<string>(s_sequenceA), new ReadOnlySpan<string>(s_shorter)));
         Assert.Throws<ArgumentException>(() =>
-            HammingDistance.Eval(SequenceA.AsEnumerable(), Shorter.AsEnumerable()));
+            HammingDistance.Eval(s_sequenceA.AsEnumerable(), s_shorter.AsEnumerable()));
     }
 }

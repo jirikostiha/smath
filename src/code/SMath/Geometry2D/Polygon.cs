@@ -67,7 +67,9 @@ public static class Polygon
                 hasVertex = true;
             }
             else
+            {
                 inside ^= CrossesRay(previous, vertex, point);
+            }
 
             previous = vertex;
         }
@@ -131,7 +133,9 @@ public static class Polygon
                         hasVertex = true;
                     }
                     else
+                    {
                         length += Point2.Distance(previous, vertex);
+                    }
 
                     previous = vertex;
                 }
@@ -215,7 +219,9 @@ public static class Polygon
                         hasVertex = true;
                     }
                     else
+                    {
                         doubleArea += CrossProduct(previous, vertex);
+                    }
 
                     previous = vertex;
                 }
@@ -274,7 +280,9 @@ public static class Polygon
                         hasVertex = true;
                     }
                     else
+                    {
                         accumulator.Add(previous, vertex);
+                    }
 
                     accumulator.Count(vertex);
                     previous = vertex;

@@ -1,4 +1,3 @@
-using System.Linq;
 using SMath.Grid2D;
 using SMath.Pathfinding;
 using Xunit;

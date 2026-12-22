@@ -5,9 +5,9 @@ using Xunit;
 
 public class WeightedPearsonCorrelationTest
 {
-    private static readonly double[] SampleA = [1d, 2d, 3d, 4d, 5d];
-    private static readonly double[] SampleB = [2d, 1d, 4d, 3d, 5d];
-    private static readonly double[] SampleWeights = [1d, 2d, 3d, 4d, 5d];
+    private static readonly double[] s_sampleA = [1d, 2d, 3d, 4d, 5d];
+    private static readonly double[] s_sampleB = [2d, 1d, 4d, 3d, 5d];
+    private static readonly double[] s_sampleWeights = [1d, 2d, 3d, 4d, 5d];
 
     // reference coefficient of the data above, taken from the two pass definition
     // sum(w*(a-am)*(b-bm)) / sqrt(sum(w*(a-am)^2) * sum(w*(b-bm)^2)), the unweighted
@@ -18,7 +18,7 @@ public class WeightedPearsonCorrelationTest
     public void EvalArray_KnownData()
         => Assert.Equal(
             ExpectedCoefficient,
-            PearsonCorrelation.Weighted.Eval(SampleA, SampleB, SampleWeights),
+            PearsonCorrelation.Weighted.Eval(s_sampleA, s_sampleB, s_sampleWeights),
             12);
 
     [Fact]
@@ -26,9 +26,9 @@ public class WeightedPearsonCorrelationTest
         => Assert.Equal(
             ExpectedCoefficient,
             PearsonCorrelation.Weighted.Eval(
-                new ReadOnlySpan<double>(SampleA),
-                new ReadOnlySpan<double>(SampleB),
-                new ReadOnlySpan<double>(SampleWeights)),
+                new ReadOnlySpan<double>(s_sampleA),
+                new ReadOnlySpan<double>(s_sampleB),
+                new ReadOnlySpan<double>(s_sampleWeights)),
             12);
 
     [Fact]
@@ -38,8 +38,8 @@ public class WeightedPearsonCorrelationTest
         double[] scaled = [2d, 4d, 6d, 8d, 10d];
 
         Assert.Equal(
-            PearsonCorrelation.Weighted.Eval(SampleA, SampleB, SampleWeights),
-            PearsonCorrelation.Weighted.Eval(SampleA, SampleB, scaled),
+            PearsonCorrelation.Weighted.Eval(s_sampleA, s_sampleB, s_sampleWeights),
+            PearsonCorrelation.Weighted.Eval(s_sampleA, s_sampleB, scaled),
             12);
     }
 
@@ -49,8 +49,8 @@ public class WeightedPearsonCorrelationTest
         double[] ones = [1d, 1d, 1d, 1d, 1d];
 
         Assert.Equal(
-            PearsonCorrelation.Eval(SampleA, SampleB),
-            PearsonCorrelation.Weighted.Eval(SampleA, SampleB, ones),
+            PearsonCorrelation.Eval(s_sampleA, s_sampleB),
+            PearsonCorrelation.Weighted.Eval(s_sampleA, s_sampleB, ones),
             12);
     }
 
@@ -60,10 +60,10 @@ public class WeightedPearsonCorrelationTest
         double[] ones = [1d, 1d, 1d, 1d, 1d];
 
         Assert.Equal(
-            PearsonCorrelation.Eval(new ReadOnlySpan<double>(SampleA), new ReadOnlySpan<double>(SampleB)),
+            PearsonCorrelation.Eval(new ReadOnlySpan<double>(s_sampleA), new ReadOnlySpan<double>(s_sampleB)),
             PearsonCorrelation.Weighted.Eval(
-                new ReadOnlySpan<double>(SampleA),
-                new ReadOnlySpan<double>(SampleB),
+                new ReadOnlySpan<double>(s_sampleA),
+                new ReadOnlySpan<double>(s_sampleB),
                 new ReadOnlySpan<double>(ones)),
             12);
     }
@@ -71,11 +71,11 @@ public class WeightedPearsonCorrelationTest
     [Fact]
     public void EvalSpan_MatchesEnumerable()
         => Assert.Equal(
-            PearsonCorrelation.Weighted.Eval(SampleA, SampleB, SampleWeights),
+            PearsonCorrelation.Weighted.Eval(s_sampleA, s_sampleB, s_sampleWeights),
             PearsonCorrelation.Weighted.Eval(
-                new ReadOnlySpan<double>(SampleA),
-                new ReadOnlySpan<double>(SampleB),
-                new ReadOnlySpan<double>(SampleWeights)),
+                new ReadOnlySpan<double>(s_sampleA),
+                new ReadOnlySpan<double>(s_sampleB),
+                new ReadOnlySpan<double>(s_sampleWeights)),
             12);
 
     [Fact]
@@ -141,7 +141,7 @@ public class WeightedPearsonCorrelationTest
         double[] a = [1e6 + 1d, 1e6 + 2d, 1e6 + 3d, 1e6 + 4d, 1e6 + 5d];
         double[] b = [1e6 + 2d, 1e6 + 1d, 1e6 + 4d, 1e6 + 3d, 1e6 + 5d];
 
-        Assert.Equal(ExpectedCoefficient, PearsonCorrelation.Weighted.Eval(a, b, SampleWeights), 9);
+        Assert.Equal(ExpectedCoefficient, PearsonCorrelation.Weighted.Eval(a, b, s_sampleWeights), 9);
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public class WeightedPearsonCorrelationTest
     {
         double[] weights = [0d, 0d, 0d, 0d, 0d];
 
-        Assert.True(double.IsNaN(PearsonCorrelation.Weighted.Eval(SampleA, SampleB, weights)));
+        Assert.True(double.IsNaN(PearsonCorrelation.Weighted.Eval(s_sampleA, s_sampleB, weights)));
     }
 
     [Fact]
@@ -236,9 +236,9 @@ public class WeightedPearsonCorrelationTest
     public void EvalArray_LazySequencesAreEnumeratedOnlyOnce()
     {
         var enumerations = 0;
-        var lazyA = Probe(SampleA, () => enumerations++);
-        var lazyB = Probe(SampleB, () => enumerations++);
-        var lazyWeights = Probe(SampleWeights, () => enumerations++);
+        var lazyA = Probe(s_sampleA, () => enumerations++);
+        var lazyB = Probe(s_sampleB, () => enumerations++);
+        var lazyWeights = Probe(s_sampleWeights, () => enumerations++);
 
         var coefficient = PearsonCorrelation.Weighted.Eval(lazyA, lazyB, lazyWeights);
 

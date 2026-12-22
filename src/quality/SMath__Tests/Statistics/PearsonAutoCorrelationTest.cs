@@ -1,6 +1,5 @@
 namespace SMath.Statistics;
 
-using System;
 using System.Linq;
 using Xunit;
 

@@ -1,4 +1,3 @@
-using System.Linq;
 using Xunit;
 
 namespace SMath.Geometry2D;

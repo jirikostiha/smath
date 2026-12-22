@@ -1,5 +1,4 @@
 using BenchmarkDotNet.Attributes;
-using SMath;
 
 namespace SMath.Benchmarks;
 

@@ -155,7 +155,9 @@ public static class ListExtension
                     upper--;
                 }
                 else
+                {
                     index++;
+                }
             }
 
             // the whole run equal to the pivot is in its final place, so it is never revisited

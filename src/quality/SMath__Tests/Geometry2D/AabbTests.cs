@@ -1,4 +1,3 @@
-using System;
 using SMath.Geometry2D;
 using Xunit;
 

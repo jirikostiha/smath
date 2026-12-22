@@ -19,7 +19,7 @@ public static class GridDirection
     /// <summary> Count of axial and diagonal directions. </summary>
     public const int Count = 8;
 
-    private static readonly (int X, int Y)[] Deltas =
+    private static readonly (int X, int Y)[] s_deltas =
     {
         (1, 0),   // 0 east
         (1, 1),   // 1 north east
@@ -33,12 +33,12 @@ public static class GridDirection
 
     /// <summary> All directions ordered counterclockwise from the (+)x-axis. </summary>
     public static ReadOnlySpan<(int X, int Y)> All
-        => Deltas;
+        => s_deltas;
 
     /// <summary> Step of a direction. </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static (int X, int Y) Delta(int direction)
-        => Deltas[direction];
+        => s_deltas[direction];
 
     /// <summary> Determine if a direction is an axial one. </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -90,7 +90,7 @@ public static class GridDirection
     {
         for (byte i = 0; i < Count; i++)
         {
-            if (Deltas[i].X == sx && Deltas[i].Y == sy)
+            if (s_deltas[i].X == sx && s_deltas[i].Y == sy)
                 return i;
         }
 
@@ -101,7 +101,7 @@ public static class GridDirection
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static (int X, int Y) Step((int X, int Y) cell, int direction)
     {
-        var delta = Deltas[direction];
+        var delta = s_deltas[direction];
         return (cell.X + delta.X, cell.Y + delta.Y);
     }
 }

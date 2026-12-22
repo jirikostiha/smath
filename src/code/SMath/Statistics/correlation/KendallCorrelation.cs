@@ -46,6 +46,7 @@ public static class KendallCorrelation
         long tiesB = 0;
 
         for (int i = 0; i < n; i++)
+        {
             for (int j = i + 1; j < n; j++)
             {
                 var da = aValues[i].CompareTo(aValues[j]);
@@ -64,6 +65,7 @@ public static class KendallCorrelation
                         discordant++;
                 }
             }
+        }
 
         // total number of pairs
         var n0 = (double)n * (n - 1) / 2.0;

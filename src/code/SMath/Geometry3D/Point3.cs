@@ -392,8 +392,10 @@ public static class Point3
             {
                 // the caps are filled squares
                 for (var x = minX; x <= maxX; x++)
+                {
                     for (var y = minY; y <= maxY; y++)
                         yield return (x, y, z);
+                }
             }
             else
             {
@@ -446,8 +448,10 @@ public static class Point3
             if (z == minZ || z == maxZ)
             {
                 for (var x = edgeMinX; x <= edgeMaxX; x++)
+                {
                     for (var y = capMinY; y <= capMaxY; y++)
                         yield return (x, y, z);
+                }
             }
             else
             {
@@ -504,9 +508,13 @@ public static class Point3
         var maxZ = center.Z + distance;
 
         for (var x = minX; x <= maxX; x++)
+        {
             for (var y = minY; y <= maxY; y++)
+            {
                 for (var z = minZ; z <= maxZ; z++)
                     yield return (x, y, z);
+            }
+        }
     }
 
     /// <summary>
@@ -530,9 +538,13 @@ public static class Point3
         var maxZ = NInt.Min(center.Z + distance, topLimit.Z);
 
         for (var x = minX; x <= maxX; x++)
+        {
             for (var y = minY; y <= maxY; y++)
+            {
                 for (var z = minZ; z <= maxZ; z++)
                     yield return (x, y, z);
+            }
+        }
     }
 
     /// <summary>
@@ -874,9 +886,13 @@ public static class Point3
 
         var count = 0;
         for (var x = minX; x <= maxX; x++)
+        {
             for (var y = minY; y <= maxY; y++)
+            {
                 for (var z = minZ; z <= maxZ; z++)
                     destination[count++] = (x, y, z);
+            }
+        }
 
         return count;
     }
@@ -910,8 +926,10 @@ public static class Point3
             if (z == minZ || z == maxZ)
             {
                 for (var x = minX; x <= maxX; x++)
+                {
                     for (var y = minY; y <= maxY; y++)
                         destination[count++] = (x, y, z);
+                }
             }
             else
             {

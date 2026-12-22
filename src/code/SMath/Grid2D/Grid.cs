@@ -177,8 +177,10 @@ public static class Grid
     public static IEnumerable<(int X, int Y)> Cells(int width, int height)
     {
         for (var y = 0; y < height; y++)
+        {
             for (var x = 0; x < width; x++)
                 yield return (x, y);
+        }
     }
 
     /// <summary> All cells of a rectangular region, both corners are included. </summary>
@@ -190,8 +192,10 @@ public static class Grid
         var maxY = Math.Max(corner1.Y, corner2.Y);
 
         for (var y = minY; y <= maxY; y++)
+        {
             for (var x = minX; x <= maxX; x++)
                 yield return (x, y);
+        }
     }
 
     /// <summary>
@@ -203,8 +207,10 @@ public static class Grid
         yield return center;
 
         for (var r = 1; r <= radius; r++)
+        {
             foreach (var cell in Point2.CoordinatesAtChebyshevDistance(center, r))
                 yield return cell;
+        }
     }
 
     /// <summary>
@@ -220,8 +226,10 @@ public static class Grid
         var topLimit = (width - 1, height - 1);
 
         for (var r = 1; r <= radius; r++)
+        {
             foreach (var cell in Point2.CoordinatesAtChebyshevDistance(center, r, bottomLimit, topLimit))
                 yield return cell;
+        }
     }
 
     private static (int Min, int Max) Half(int min, int max, bool isUpper)
