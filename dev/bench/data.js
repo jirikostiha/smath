@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797570640985,
+  "lastUpdate": 1797966398022,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1506,6 +1506,54 @@ window.BENCHMARK_DATA = {
             "value": 25803.26251627604,
             "unit": "ns",
             "range": "± 188.28607653330153"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "2dbe8a5cac875ffcb577c5d0e64e305bb43542a7",
+          "message": "style: .editorconfig - unified minimal baseline\n\n- same baseline in all repos\n- static fields s_ prefix\n- braces on multiline statements\n- drop unused usings\n- doc file for IDE0005\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-22T16:47:38+01:00",
+          "tree_id": "7d8831af12cbe068062307f9f02434943f743aeb",
+          "url": "https://github.com/jirikostiha/smath/commit/2dbe8a5cac875ffcb577c5d0e64e305bb43542a7"
+        },
+        "date": 1797966397520,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Enumerable",
+            "value": 1696.9275117601667,
+            "unit": "ns",
+            "range": "± 7.126982338908265"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Span",
+            "value": 1529.1175228118896,
+            "unit": "ns",
+            "range": "± 7.598704817786571"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_Intersection",
+            "value": 12131.499507359096,
+            "unit": "ns",
+            "range": "± 4.947527304514855"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_FromAngle",
+            "value": 239823.06396484375,
+            "unit": "ns",
+            "range": "± 641.7094801283162"
           }
         ]
       }
