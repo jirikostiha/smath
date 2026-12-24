@@ -110,4 +110,21 @@ public class FlowFieldTests
 
         Assert.Throws<ArgumentException>(() => FlowField.Next(directions, 2, (1, 0)));
     }
+
+    [Theory]
+    [InlineData(GridConnectivity.Diagonal)]
+    [InlineData(GridConnectivity.DiagonalCornerCutting)]
+    public void FromDistances_WhereADiagonalStepIsMoreExpensive_FollowsTheCheapestPath(GridConnectivity connectivity)
+    {
+        // leaving the heavy cell (1,1) costs 5000 by an axial and 7070 by a diagonal step, another axial step costs 1000
+        var distances = new int[4];
+        new GridPathfinder(2, 2).Fill((0, 0), new GridCostMap([1, 1, 1, 5], 2), distances, connectivity);
+        var directions = new byte[4];
+
+        FlowField.FromDistances(distances, 2, 2, directions, connectivity);
+
+        var (x, y) = FlowField.Next(directions, 2, (1, 1));
+        Assert.Equal(6000, distances[3]);
+        Assert.Equal(1000, distances[(y * 2) + x]);
+    }
 }

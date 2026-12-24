@@ -43,6 +43,7 @@ public static class FlowField
                     continue;
 
                 var bestDistance = distance;
+                var bestStepCost = GridStep.StraightCost;
                 for (var direction = 0; direction < GridDirection.Count; direction += directionIncrement)
                 {
                     var delta = deltas[direction];
@@ -61,9 +62,16 @@ public static class FlowField
                     }
 
                     var neighborDistance = distances[(ny * width) + nx];
-                    if (neighborDistance < bestDistance)
+                    var stepCost = GridDirection.IsAxial(direction) ? GridStep.StraightCost : GridStep.DiagonalCost;
+
+                    // the cheapest path takes the steepest descent, the drop related to the cost of the step;
+                    // the lowest neighbor alone would prefer a diagonal step even where it leads to a more expensive path
+                    var steepness = (long)(distance - neighborDistance) * bestStepCost;
+                    var bestSteepness = (long)(distance - bestDistance) * stepCost;
+                    if (steepness > bestSteepness || (steepness == bestSteepness && neighborDistance < bestDistance))
                     {
                         bestDistance = neighborDistance;
+                        bestStepCost = stepCost;
                         directions[index] = (byte)direction;
                     }
                 }
