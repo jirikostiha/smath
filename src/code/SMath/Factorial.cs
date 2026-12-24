@@ -20,11 +20,7 @@ public static class Factorial
         if (NInt.IsNegative(n))
             throw new ArgumentOutOfRangeException(nameof(n), "Factorial is not defined for a negative number.");
 
-        var product = NInt.One;
-        for (var i = NInt.CreateChecked(2); i <= n; i++)
-            product *= i;
-
-        return product;
+        return Falling.Eval(n, n);
     }
 
     /// <summary>Falling factorial, n * (n - 1) * ... * (n - k + 1).</summary>

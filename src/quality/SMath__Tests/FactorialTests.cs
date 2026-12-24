@@ -23,6 +23,13 @@ public class FactorialTests
     }
 
     [Fact]
+    public void Eval_OfMaximalValue_Terminates()
+    {
+        // 255! is a multiple of 256, so the wrapped product of the byte is zero
+        Assert.Equal(0, Factorial.Eval(byte.MaxValue));
+    }
+
+    [Fact]
     public void Eval_NegativeThrows()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => Factorial.Eval(-1));
