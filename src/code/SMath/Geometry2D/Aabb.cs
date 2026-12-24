@@ -243,9 +243,9 @@ public static class Aabb
                 : (N.PositiveInfinity, N.NegativeInfinity);
         }
 
-        var inverse = N.One / direction;
-        var t1 = (min - origin) * inverse;
-        var t2 = (max - origin) * inverse;
+        // a reciprocal would round twice and let a ray through a corner miss it
+        var t1 = (min - origin) / direction;
+        var t2 = (max - origin) / direction;
 
         return (N.Min(t1, t2), N.Max(t1, t2));
     }

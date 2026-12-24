@@ -197,4 +197,8 @@ public class AabbTests
     [Fact]
     public void Sweep_MissingObstacle_IsNull()
         => Assert.Null(Aabb.Sweep(((0d, 0d), (1d, 1d)), (10d, 0d), ((3d, 5d), (4d, 6d))));
+
+    [Fact]
+    public void RayIntersection_ThroughACornerOnly_IsAHit()
+        => Assert.Equal((1d, 1d), Aabb.RayIntersection(((1d, -5d), (2d, 49d)), (0d, 0d), (1d, 49d)));
 }
