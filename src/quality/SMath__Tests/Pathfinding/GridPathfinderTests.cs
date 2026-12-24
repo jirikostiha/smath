@@ -221,4 +221,15 @@ public class GridPathfinderTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new GridPathfinder(0, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new GridPathfinder(1, -1));
     }
+
+    [Fact]
+    public void EuclideanHeuristic_BeyondTheRangeOfIntSquares_IsNotWrapped()
+    {
+        // 50000 squared does not fit into int, the estimate is 50000 straight steps
+        Assert.Equal(50_000 * GridStep.StraightCost, new EuclideanHeuristic().Estimate(0, 0, 50000, 0));
+    }
+
+    [Fact]
+    public void EuclideanHeuristic_OfADiagonal_IsAdmissible()
+        => Assert.True(new EuclideanHeuristic().Estimate(0, 0, 5, 5) <= 5 * GridStep.DiagonalCost);
 }

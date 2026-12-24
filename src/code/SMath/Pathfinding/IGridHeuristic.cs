@@ -84,7 +84,10 @@ public readonly struct OctileHeuristic : IGridHeuristic
     }
 }
 
-/// <summary>Euclidean heuristic. It is admissible for any neighborhood but weaker than the octile one.</summary>
+/// <summary>
+/// Euclidean heuristic. It is admissible for any neighborhood but weaker than the octile one,
+/// which limits it because the integer diagonal step is slightly cheaper than sqrt(2).
+/// </summary>
 /// <remarks><a href="https://en.wikipedia.org/wiki/Euclidean_distance">Wikipedia</a></remarks>
 public readonly struct EuclideanHeuristic : IGridHeuristic
 {
@@ -95,7 +98,10 @@ public readonly struct EuclideanHeuristic : IGridHeuristic
         var dx = toX - fromX;
         var dy = toY - fromY;
 
-        return (int)(GridStep.StraightCost * Math.Sqrt((double)((dx * dx) + (dy * dy))));
+        // squares in double, the int sum wraps around beyond a span of 46340 cells
+        var euclidean = (int)(GridStep.StraightCost * Math.Sqrt(((double)dx * dx) + ((double)dy * dy)));
+
+        return Math.Min(euclidean, default(OctileHeuristic).Estimate(fromX, fromY, toX, toY));
     }
 }
 
