@@ -11,6 +11,13 @@ public class PermutationsTest
         Assert.Equal(expected, Permutations.Count(n));
     }
 
+    [Fact]
+    public void Count_OfMaximalValue_Terminates()
+    {
+        // the wrapped sum of the falling factorials of 255, modulo 256
+        Assert.Equal(187, Permutations.Count(byte.MaxValue));
+    }
+
     [Theory]
     [MemberData(nameof(CountForTuple1FromN))]
     [MemberData(nameof(CountForTuple2FromN))]

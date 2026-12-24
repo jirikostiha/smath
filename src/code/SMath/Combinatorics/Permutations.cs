@@ -22,10 +22,10 @@ public static class Permutations
 
         var sum = NInt.Zero;
         var falling = NInt.One;
-        for (var k = NInt.One; k <= n; k++)
+        for (var k = NInt.Zero; k < n; k++)
         {
             // every falling factorial follows from the previous one, so the sum takes n multiplications
-            falling *= n - k + NInt.One;
+            falling *= n - k;
             sum += falling;
         }
 
