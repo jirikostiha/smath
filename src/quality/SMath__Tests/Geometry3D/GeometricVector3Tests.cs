@@ -250,4 +250,11 @@ public class GeometricVector3Tests
         Assert.Equal(0d, GeometricVector3.DotProduct.FromCartesian(b, c), 12);
         Assert.Equal(1d, GeometricVector3.TripleProduct.FromCartesian(a, b, c), 12);
     }
+
+    [Fact]
+    public void AngleWithAZeroVectorIsZeroForAnySignOfTheOtherVector()
+    {
+        Assert.Equal(0d, GeometricVector3.Angle.FromCartesian((0d, 0d, 0d), (-1d, -1d, -1d)));
+        Assert.Equal(0d, GeometricVector3.Angle.FromCartesian((0d, 0d, 0d), (-1d, -1d, -1d), (0d, 0d, 1d)));
+    }
 }
