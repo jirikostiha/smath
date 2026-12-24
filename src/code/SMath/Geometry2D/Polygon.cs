@@ -220,15 +220,14 @@ public static class Polygon
                     }
                     else
                     {
-                        doubleArea += CrossProduct(previous, vertex);
+                        doubleArea += CrossProduct(first, previous, vertex);
                     }
 
                     previous = vertex;
                 }
 
-                return hasVertex
-                    ? (doubleArea + CrossProduct(previous, first)) / N.CreateChecked(2)
-                    : N.Zero;
+                // the closing edge ends in the first vertex, so it adds nothing
+                return doubleArea / N.CreateChecked(2);
             }
 
             /// <summary>
@@ -242,7 +241,7 @@ public static class Polygon
                 var doubleArea = N.Zero;
 
                 for (int i = 0, j = vertices.Length - 1; i < vertices.Length; j = i++)
-                    doubleArea += CrossProduct(vertices[j], vertices[i]);
+                    doubleArea += CrossProduct(vertices[0], vertices[j], vertices[i]);
 
                 return doubleArea / N.CreateChecked(2);
             }
@@ -267,7 +266,7 @@ public static class Polygon
             {
                 ArgumentNullException.ThrowIfNull(vertices);
 
-                var accumulator = new CentroidAccumulator<N>();
+                var accumulator = default(CentroidAccumulator<N>);
                 var first = default((N X, N Y));
                 var previous = default((N X, N Y));
                 var hasVertex = false;
@@ -278,6 +277,7 @@ public static class Polygon
                     {
                         first = vertex;
                         hasVertex = true;
+                        accumulator = new CentroidAccumulator<N>(first);
                     }
                     else
                     {
@@ -308,7 +308,7 @@ public static class Polygon
                 if (vertices.IsEmpty)
                     throw new ArgumentException("Polygon must have at least one vertex.", nameof(vertices));
 
-                var accumulator = new CentroidAccumulator<N>();
+                var accumulator = new CentroidAccumulator<N>(vertices[0]);
 
                 for (int i = 0, j = vertices.Length - 1; i < vertices.Length; j = i++)
                 {
@@ -321,15 +321,21 @@ public static class Polygon
         }
     }
 
-    /// <summary> Cross product of two points taken as vectors from the origin. </summary>
-    private static N CrossProduct<N>((N X, N Y) point1, (N X, N Y) point2)
+    /// <summary>
+    /// Cross product of two points taken as vectors from the origin. An origin on the polygon keeps the precision
+    /// of a polygon far from the origin of coordinates.
+    /// </summary>
+    private static N CrossProduct<N>((N X, N Y) origin, (N X, N Y) point1, (N X, N Y) point2)
         where N : INumberBase<N>
-        => (point1.X * point2.Y) - (point2.X * point1.Y);
+        => GeometricVector2.CrossProduct.FromCartesian(
+            GeometricVector2.Direction.FromCartesian(origin, point1),
+            GeometricVector2.Direction.FromCartesian(origin, point2));
 
     /// <summary>Running sums of the polygon centroid, kept in one place for the enumerable and the span overload.</summary>
     private struct CentroidAccumulator<N>
         where N : INumberBase<N>
     {
+        private readonly (N X, N Y) _origin;
         private N _doubleArea = N.Zero;
         private N _weightedX = N.Zero;
         private N _weightedY = N.Zero;
@@ -337,17 +343,17 @@ public static class Polygon
         private N _sumY = N.Zero;
         private N _vertexCount = N.Zero;
 
-        public CentroidAccumulator()
-        {
-        }
+        /// <param name="origin"> Point the edges are related to, a vertex of the polygon. </param>
+        public CentroidAccumulator((N X, N Y) origin)
+            => _origin = origin;
 
         /// <summary> Accumulate one edge of the polygon. </summary>
         public void Add((N X, N Y) from, (N X, N Y) to)
         {
-            var cross = CrossProduct(from, to);
+            var cross = CrossProduct(_origin, from, to);
             _doubleArea += cross;
-            _weightedX += (from.X + to.X) * cross;
-            _weightedY += (from.Y + to.Y) * cross;
+            _weightedX += (from.X - _origin.X + (to.X - _origin.X)) * cross;
+            _weightedY += (from.Y - _origin.Y + (to.Y - _origin.Y)) * cross;
         }
 
         /// <summary> Accumulate one vertex of the polygon, used by the degenerate fallback. </summary>
@@ -365,7 +371,8 @@ public static class Polygon
                 return (_sumX / _vertexCount, _sumY / _vertexCount);
 
             var scale = N.CreateChecked(3) * _doubleArea;
-            return (_weightedX / scale, _weightedY / scale);
+            // one division, so that an integer type rounds the coordinate and not its offset from the origin
+            return (((_origin.X * scale) + _weightedX) / scale, ((_origin.Y * scale) + _weightedY) / scale);
         }
     }
 

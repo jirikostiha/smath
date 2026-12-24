@@ -307,4 +307,18 @@ public class PolygonTests
     {
         Assert.Equal(0, Polygon.Regular.Vertices.FromCircumradius(1d, count, Span<(double X, double Y)>.Empty));
     }
+
+    [Theory]
+    // Regression: products of the absolute coordinates left no digits for the area of a small polygon far from the origin.
+    [InlineData(5000f)]
+    [InlineData(10001f)]
+    public void Region_OfPolygonFarFromTheOrigin_KeepsThePrecision(float offset)
+    {
+        (float X, float Y)[] square = [(offset, offset), (offset + 1f, offset), (offset + 1f, offset + 1f), (offset, offset + 1f)];
+
+        Assert.Equal(1f, Polygon.Region.Area.SignedFromVertices(square.AsEnumerable()));
+        Assert.Equal(1f, Polygon.Region.Area.SignedFromVertices(new ReadOnlySpan<(float X, float Y)>(square)));
+        Assert.Equal((offset + 0.5f, offset + 0.5f), Polygon.Region.Centroid.FromVertices(square.AsEnumerable()));
+        Assert.Equal((offset + 0.5f, offset + 0.5f), Polygon.Region.Centroid.FromVertices(new ReadOnlySpan<(float X, float Y)>(square)));
+    }
 }
