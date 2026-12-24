@@ -33,8 +33,12 @@ public static class Polynomial
     public static N Eval<N>(N x, ReadOnlySpan<N> coefficients)
         where N : INumberBase<N>
     {
-        var value = N.Zero;
-        for (int i = coefficients.Length - 1; i >= 0; i--)
+        if (coefficients.IsEmpty)
+            return N.Zero;
+
+        // starts from the leading coefficient, zero times an infinite x would be NaN
+        var value = coefficients[^1];
+        for (int i = coefficients.Length - 2; i >= 0; i--)
             value = (value * x) + coefficients[i];
 
         return value;
@@ -43,24 +47,18 @@ public static class Polynomial
     /// <summary>Evaluates the polynomial value.</summary>
     public static N Eval<N>(N x, IEnumerable<N> coefficients)
         where N : INumberBase<N>
-    {
-        var value = N.Zero;
-        var power = N.One;
-        foreach (var coefficient in coefficients)
-        {
-            value += coefficient * power;
-            power *= x;
-        }
-
-        return value;
-    }
+        // Horner's method starts from the last coefficient, so the sequence is buffered
+        => Eval(x, coefficients.ToArray().AsSpan());
 
     /// <summary>Evaluates the value of the first derivative of the polynomial.</summary>
     public static N DerivativeEval<N>(N x, ReadOnlySpan<N> coefficients)
         where N : INumberBase<N>
     {
-        var value = N.Zero;
-        for (int i = coefficients.Length - 1; i >= 1; i--)
+        if (coefficients.Length < 2)
+            return N.Zero;
+
+        var value = N.CreateChecked(coefficients.Length - 1) * coefficients[^1];
+        for (int i = coefficients.Length - 2; i >= 1; i--)
             value = (value * x) + (N.CreateChecked(i) * coefficients[i]);
 
         return value;
@@ -69,23 +67,7 @@ public static class Polynomial
     /// <summary>Evaluates the value of the first derivative of the polynomial.</summary>
     public static N DerivativeEval<N>(N x, IEnumerable<N> coefficients)
         where N : INumberBase<N>
-    {
-        var value = N.Zero;
-        var power = N.One;
-        int degree = 0;
-        foreach (var coefficient in coefficients)
-        {
-            if (degree > 0)
-            {
-                value += N.CreateChecked(degree) * coefficient * power;
-                power *= x;
-            }
-
-            degree++;
-        }
-
-        return value;
-    }
+        => DerivativeEval(x, coefficients.ToArray().AsSpan());
 
     /// <summary>Coefficients of the first derivative of the polynomial.</summary>
     public static N[] DerivativeCoefficients<N>(ReadOnlySpan<N> coefficients)

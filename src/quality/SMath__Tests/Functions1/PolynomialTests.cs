@@ -84,4 +84,30 @@ public class PolynomialTests
         foreach (var x in new[] { -2.5d, 0d, 1.4d })
             Assert.Equal(Power2.Eval(x), Polynomial.Eval<double>(x, [0d, 0d, 1d]), 6);
     }
+
+    [Fact]
+    public void Eval_AtInfinity()
+    {
+        double[] linear = [1d, 2d];
+
+        Assert.Equal(double.PositiveInfinity, Polynomial.Eval(double.PositiveInfinity, new ReadOnlySpan<double>(linear)));
+        Assert.Equal(double.PositiveInfinity, Polynomial.Eval(double.PositiveInfinity, linear.AsEnumerable()));
+        Assert.Equal(2d, Polynomial.DerivativeEval(double.PositiveInfinity, new ReadOnlySpan<double>(linear)));
+        Assert.Equal(2d, Polynomial.DerivativeEval(double.PositiveInfinity, linear.AsEnumerable()));
+    }
+
+    [Fact]
+    public void Eval_Enumerable_PowerBeyondTheRange_DoesNotOverflow()
+    {
+        // x^2 does not fit into decimal, the values do
+        Assert.Equal(1_000_000_000_000_001m, Polynomial.Eval(1e15m, new[] { 1m, 1m }.AsEnumerable()));
+        Assert.Equal(2_000_000_000_000_001m, Polynomial.DerivativeEval(1e15m, new[] { 1m, 1m, 1m }.AsEnumerable()));
+    }
+
+    [Fact]
+    public void DerivativeEval_ConstantOrEmpty_IsZero()
+    {
+        Assert.Equal(0d, Polynomial.DerivativeEval<double>(3d, [7d]));
+        Assert.Equal(0d, Polynomial.DerivativeEval<double>(3d, []));
+    }
 }
