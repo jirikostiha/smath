@@ -39,9 +39,21 @@ public static class Function1Geometry
         public static IEnumerable<(N X, N Y)> FromCount<N, NInt>(Func<N, N> function, N from, N to, NInt count)
             where N : INumberBase<N>, IComparisonOperators<N, N, bool>
             where NInt : IBinaryInteger<NInt>
-            => count <= NInt.Zero
-                ? Enumerable.Empty<(N X, N Y)>()
-                : FromStep(function, from, to, (to - from) / N.CreateChecked(count));
+        {
+            if (count <= NInt.Zero)
+                yield break;
+
+            var step = (to - from) / N.CreateChecked(count);
+            if (!(step > N.Zero))
+                yield break;
+
+            // indexed, a repeatedly added step drifts and may leave one more point below 'to'
+            for (var i = NInt.Zero; i < count; i++)
+            {
+                var x = from + (N.CreateChecked(i) * step);
+                yield return (x, function(x));
+            }
+        }
 
         public static IEnumerable<(N X, N Y)> FromStep<N>(Func<N, N> function, N from, N to, N xstep)
             where N : INumberBase<N>, IComparisonOperators<N, N, bool>

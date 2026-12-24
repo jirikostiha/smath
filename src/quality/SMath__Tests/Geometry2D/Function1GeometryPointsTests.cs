@@ -54,4 +54,16 @@ public class Function1GeometryPointsTests
     {
         Assert.Empty(Function1Geometry.Points.FromStep<double>(x => x, 10d, 0d, 1d));
     }
+
+    [Theory]
+    // Regression: the step was added repeatedly, ten times 0.1 is below 1 and an eleventh point appeared.
+    [InlineData(10)]
+    [InlineData(300)]
+    public void FromCount_OfInexactStep_KeepsTheCount(int count)
+    {
+        var points = Function1Geometry.Points.FromCount<double, int>(x => x, 0d, 1d, count).ToArray();
+
+        Assert.Equal(count, points.Length);
+        Assert.Equal((count - 1d) / count, points[^1].X, 14);
+    }
 }
