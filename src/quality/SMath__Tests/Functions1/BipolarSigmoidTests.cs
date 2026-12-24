@@ -71,4 +71,11 @@ public class BipolarSigmoidTests
     {
         Assert.Equal(expected, BipolarSigmoid.DerivativeEval(x), 6);
     }
+
+    [Fact]
+    public void DerivativeEval_FarFromTheMidpoint_KeepsItsPrecision()
+    {
+        // the value itself rounds to its supremum here, the derivative is still 2 * e^(-40)
+        Assert.Equal(1d, BipolarSigmoid.DerivativeEval(40d) / (2d * Math.Exp(-40d)), 12);
+    }
 }

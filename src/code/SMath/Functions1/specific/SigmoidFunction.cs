@@ -66,8 +66,6 @@ public class SigmoidFunction : IMathFunction, ISingleDomain, ISingleImage
 
     public static N DerivativeEval<N>(N x)
         where N : IExponentialFunctions<N>
-    {
-        var value = Eval(x);
-        return value * (N.One - value);
-    }
+        // Eval(-x) equals 1 - Eval(x) without its cancellation for a large x
+        => Eval(x) * Eval(-x);
 }

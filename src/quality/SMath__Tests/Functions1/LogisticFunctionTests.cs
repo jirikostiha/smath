@@ -67,4 +67,15 @@ public class LogisticFunctionTests
         // l * k / 4 at the midpoint
         Assert.Equal(5d * 1.5d / 4d, LogisticFunction.DerivativeEval(3d, 5d, 1.5d, 3d), 6);
     }
+
+    [Fact]
+    public void DerivativeEval_FarFromTheMidpoint_KeepsItsPrecision()
+    {
+        // the value itself rounds to its supremum here, the derivative is still 6 * e^(-40)
+        Assert.Equal(1d, LogisticFunction.DerivativeEval(20d, 3d, 2d) / (6d * Math.Exp(-40d)), 12);
+    }
+
+    [Fact]
+    public void DerivativeEval_ZeroSupremum_IsZero()
+        => Assert.Equal(0d, LogisticFunction.DerivativeEval(1d, 0d, 1d));
 }

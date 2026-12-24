@@ -79,4 +79,11 @@ public class SigmoidFunctionTests
     {
         Assert.Equal(expected, SigmoidFunction.DerivativeEval(x), 6);
     }
+
+    [Fact]
+    public void DerivativeEval_FarFromTheMidpoint_KeepsItsPrecision()
+    {
+        // the value itself rounds to its supremum here, the derivative is still e^(-40)
+        Assert.Equal(1d, SigmoidFunction.DerivativeEval(40d) / (1d * Math.Exp(-40d)), 12);
+    }
 }

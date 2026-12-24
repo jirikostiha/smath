@@ -54,10 +54,7 @@ public class LogisticFunction : IMathFunction, ISingleDomain
 
     public static N DerivativeEval<N>(N x, N l, N k, N x0)
         where N : IExponentialFunctions<N>
-    {
-        var value = Eval(x, l, k, x0);
-        return k * value * (N.One - (value / l));
-    }
+        => l * k * SigmoidFunction.DerivativeEval(k * (x - x0));
 
     public static N DerivativeEval<N>(N x, N l, N k)
         where N : IExponentialFunctions<N>

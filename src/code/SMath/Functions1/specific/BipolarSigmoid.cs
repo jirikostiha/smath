@@ -66,8 +66,5 @@ public class BipolarSigmoid : IMathFunction, ISingleDomain, ISingleImage
 
     public static N DerivativeEval<N>(N x)
         where N : IExponentialFunctions<N>
-    {
-        var value = Eval(x);
-        return (N.One - (value * value)) / N.CreateChecked(2);
-    }
+        => N.CreateChecked(2) * SigmoidFunction.DerivativeEval(x);
 }
