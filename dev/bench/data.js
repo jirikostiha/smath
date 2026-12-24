@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797966398022,
+  "lastUpdate": 1798113747739,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1554,6 +1554,54 @@ window.BENCHMARK_DATA = {
             "value": 239823.06396484375,
             "unit": "ns",
             "range": "± 641.7094801283162"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "8a3171ed510105dc8ff037708db29a303e4f6e79",
+          "message": "feat: ExponentialSaturation - share covered by exponential relaxation\n\n- precise for small argument\n- domain and image\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-24T12:14:42+01:00",
+          "tree_id": "9f74b338b190683dd471c307e263c6f40cf32560",
+          "url": "https://github.com/jirikostiha/smath/commit/8a3171ed510105dc8ff037708db29a303e4f6e79"
+        },
+        "date": 1798113747322,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Enumerable",
+            "value": 1695.6892893130962,
+            "unit": "ns",
+            "range": "± 1.9030247252829302"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Span",
+            "value": 1523.8927437918526,
+            "unit": "ns",
+            "range": "± 4.441500050779996"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_Intersection",
+            "value": 12133.44752705892,
+            "unit": "ns",
+            "range": "± 7.537277485369955"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_FromAngle",
+            "value": 239529.47159830728,
+            "unit": "ns",
+            "range": "± 887.4430389084623"
           }
         ]
       }
