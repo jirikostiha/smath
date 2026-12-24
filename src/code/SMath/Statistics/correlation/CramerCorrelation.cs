@@ -80,7 +80,11 @@ public static class CramerCorrelation
 
         // a single category variable carries no association to measure, the coefficient is undefined then
         var minDimension = Math.Min(rows - 1, cols - 1);
-        return minDimension > 0 ? double.Sqrt(chiSquared / (n * minDimension)) : double.NaN;
+        if (minDimension < 1)
+            return double.NaN;
+
+        // rounding alone can take a full association over one
+        return double.Min(double.Sqrt(chiSquared / ((double)n * minDimension)), 1d);
     }
 
     private static N[] ToArray<N>(IEnumerable<N> sequence)

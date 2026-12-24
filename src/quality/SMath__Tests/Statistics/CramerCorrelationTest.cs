@@ -62,4 +62,24 @@ public class CramerCorrelationTest
     [Fact]
     public void EvalSpan_DifferentLength_Exception() =>
         Assert.Throws<ArgumentException>(() => CramerCorrelation.Eval(new ReadOnlySpan<int>(new int[] { 1 }), new ReadOnlySpan<int>(new int[] { 1, 2 })));
+
+    [Fact]
+    public void EvalSpan_ManyCategories_DoesNotOverflow()
+    {
+        // the count of values times the smaller dimension does not fit into int
+        const int categories = 1500;
+        var sequence = new int[1_440_000];
+        for (int i = 0; i < sequence.Length; i++)
+            sequence[i] = i % categories;
+
+        Assert.Equal(1d, CramerCorrelation.Eval(new ReadOnlySpan<int>(sequence), new ReadOnlySpan<int>(sequence)), 6);
+    }
+
+    [Fact]
+    public void EvalSpan_FullAssociation_IsNotOverOne()
+    {
+        int[] sequence = [2, 1, 3, 2, 0, 1];
+
+        Assert.True(CramerCorrelation.Eval(new ReadOnlySpan<int>(sequence), new ReadOnlySpan<int>(sequence)) <= 1d);
+    }
 }
