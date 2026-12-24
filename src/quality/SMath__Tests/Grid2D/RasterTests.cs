@@ -179,7 +179,7 @@ public class RasterTests
     public void Disc_ContainsOnlyCellsInRadius()
     {
         foreach (var cell in Raster.Disc((0, 0), 4))
-            Assert.True((cell.X * cell.X) + (cell.Y * cell.Y) <= 4 * 4 + 4);
+            Assert.True((cell.X * cell.X) + (cell.Y * cell.Y) <= 4 * 4);
     }
 
     [Fact]
