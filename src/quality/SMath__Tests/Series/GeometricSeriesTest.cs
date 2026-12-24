@@ -66,4 +66,33 @@ public class GeometricSeriesTest
     {
         Assert.Equal(result, GeometricSeries.Limit(initial, ratio), 12);
     }
+
+    [Fact]
+    public void Term_PowerBeyondTheRange_DoesNotOverflow()
+    {
+        // 3^20 does not fit into int, the sum (3^20 - 1) / 2 does
+        Assert.Equal(1743392200, GeometricSeries.Term(1, 3, 20));
+    }
+
+    [Fact]
+    public void Term_RatioCloseToOne_KeepsItsPrecision()
+    {
+        // 10 + 45 * 1e-10 to first order, the closed form cancels to 10
+        Assert.Equal(10.0000000045d, GeometricSeries.Term(1d, 1d + 1e-10, 10), 14);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(-3)]
+    [InlineData(1)]
+    [InlineData(0)]
+    public void Term_OfIntegers_MatchesSummedSequence(int ratio)
+    {
+        for (int n = 1; n <= 19; n++)
+        {
+            Assert.Equal(
+                Summation.Eval(Sequences.GeometricSequence.Terms(1, ratio, n)),
+                GeometricSeries.Term(1, ratio, n));
+        }
+    }
 }

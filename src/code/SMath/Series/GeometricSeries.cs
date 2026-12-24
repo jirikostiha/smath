@@ -13,19 +13,33 @@ public static class GeometricSeries
     public static string PlainTextFormula => "s(n) = a(1) * (r^n - 1) / (r - 1)";
 
     /// <summary>Sum of the first <paramref name="n"/> terms of <see cref="GeometricSequence"/>.</summary>
+    /// <remarks>
+    /// Evaluated by doubling the count of summed terms, <c>s(2m) = s(m) * (1 + r^m)</c>. The closed form cancels for a
+    /// ratio close to one, and its power overflows an integer number type although the sum still fits.
+    /// </remarks>
     public static N Term<N>(N initial, N ratio, int n)
         where N : INumberBase<N>
     {
         if (n <= 0)
             return N.Zero;
 
-        // the closed form divides by zero for the ratio of one, the sum is a plain multiple then
-        if (ratio == N.One)
-            return N.CreateChecked(n) * initial;
+        // sum of the first m powers of the ratio and the m-th power, m being the leading bits of n
+        var sum = N.One;
+        var power = ratio;
+        for (int bit = int.Log2(n) - 1; bit >= 0; bit--)
+        {
+            var isOdd = ((n >> bit) & 1) == 1;
 
-        // the quotient is exact in integer arithmetic and is taken first to keep the range wide,
-        // both differences are written so that they do not go negative for an unsigned number type
-        return initial * ((GeometricSequence.Power(ratio, n) - N.One) / (ratio - N.One));
+            sum *= N.One + power;
+            if (isOdd)
+                sum = (sum * ratio) + N.One;
+
+            // the power behind the last step is not needed and could overflow
+            if (bit > 0)
+                power *= isOdd ? power * ratio : power;
+        }
+
+        return initial * sum;
     }
 
     /// <summary>Enumerate the first <paramref name="count"/> partial sums.</summary>
