@@ -61,6 +61,7 @@ public class InterpolationTests
     [InlineData(0d, 0d)]
     [InlineData(1d, 1d)]
     [InlineData(-1d, 5.283185307179586d)]
+    [InlineData(-1e-17d, 0d)]
     public void Angular_Wrapped_IsInFullTurn(double angle, double expected)
         => Assert.Equal(expected, Interpolation.Angular.Wrapped(angle), Tolerance);
 

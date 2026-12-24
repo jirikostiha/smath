@@ -86,7 +86,11 @@ public static class Interpolation
             where N : IFloatingPointIeee754<N>
         {
             var rest = angle % N.Tau;
-            return rest < N.Zero ? rest + N.Tau : rest;
+            if (rest < N.Zero)
+                rest += N.Tau;
+
+            // a tiny negative remainder rounds to a full turn once the period is added
+            return rest >= N.Tau ? N.Zero : rest;
         }
 
         /// <summary>Rotate an angle towards another one by at most a given step.</summary>
