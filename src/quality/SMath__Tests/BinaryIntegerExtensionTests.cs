@@ -154,6 +154,8 @@ public class BinaryIntegerExtensionTests
     [InlineData(int.MinValue, 4, 4)]
     [InlineData(4, int.MinValue, 4)]
     [InlineData(int.MinValue, 1, 1)]
+    [InlineData(int.MinValue, -1, 1)]
+    [InlineData(-1, int.MinValue, 1)]
     public void GreatestCommonDivisor_Int(int a, int b, int expected)
     {
         Assert.Equal(expected, a.GreatestCommonDivisor(b));

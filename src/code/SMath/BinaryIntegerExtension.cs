@@ -40,7 +40,13 @@ public static class BinaryIntegerExtension
         where N : IBinaryInteger<N>
     {
         while (otherNumber != N.Zero)
+        {
+            // the remainder of the minimum value by minus one overflows, by one it does not
+            if (N.IsNegative(otherNumber))
+                otherNumber = N.Zero - otherNumber;
+
             (number, otherNumber) = (otherNumber, number % otherNumber);
+        }
 
         if (number < N.Zero)
         {
