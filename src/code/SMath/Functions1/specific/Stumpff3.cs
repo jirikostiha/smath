@@ -63,7 +63,9 @@ public class Stumpff3 : IMathFunction, ISingleDomain, ISingleImage
 
         var root = N.Sqrt(N.Abs(x));
         var difference = x > N.Zero ? root - N.Sin(root) : N.Sinh(root) - root;
-        return difference / (root * root * root);
+
+        // divided in two steps, the cube of the root overflows sooner than the argument
+        return difference / root / N.Abs(x);
     }
 
     private static N Series<N>(N x)

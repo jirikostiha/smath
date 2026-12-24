@@ -75,4 +75,15 @@ public class StumpffTests
     [Fact]
     public void WorksForFloat()
         => Assert.Equal(1f / 6f, Stumpff3.Eval(0f), 6);
+
+    [Fact]
+    public void IntermediateBeyondTheRange_KeepsTheValue()
+    {
+        Assert.Equal(0.5d, Stumpff2.Eval(double.Epsilon), 12);
+        // sqrt(511225) is 715 and cosh(715) alone does not fit into double
+        Assert.Equal(1d, Stumpff2.Eval(-511225d) / (Exp(700d) / 1022450d * Exp(15d)), 12);
+        // c3(x) approaches 1/x
+        Assert.Equal(1d, Stumpff3.Eval(1e206d) * 1e206d, 12);
+        Assert.Equal(1f, Stumpff3.Eval(1e26f) * 1e26f, 6);
+    }
 }

@@ -49,15 +49,18 @@ public class Stumpff2 : IMathFunction, ISingleDomain, ISingleImage
         => (N.Zero, N.MaxValue);
 
     /// <summary>Evaluates the function value.</summary>
-    /// <remarks> Evaluated as <c>2 * sin(sqrt(x)/2)^2 / x</c> (sinh for a negative x), free of cancellation close to zero. </remarks>
+    /// <remarks> Evaluated as <c>2 * (sin(sqrt(x)/2) / sqrt(x))^2</c> (sinh for a negative x), free of cancellation close to zero. </remarks>
     public static N Eval<N>(N x)
         where N : IFloatingPointIeee754<N>
     {
         if (N.IsZero(x))
             return N.One / N.CreateTruncating(2);
 
-        var half = N.Sqrt(N.Abs(x)) / N.CreateTruncating(2);
-        var sine = x > N.Zero ? N.Sin(half) : N.Sinh(half);
-        return N.CreateTruncating(2) * sine * sine / N.Abs(x);
+        var root = N.Sqrt(N.Abs(x));
+        var half = root / N.CreateTruncating(2);
+
+        // divided before squared, the square of the sine alone leaves the range of the type sooner than the result
+        var ratio = (x > N.Zero ? N.Sin(half) : N.Sinh(half)) / root;
+        return N.CreateTruncating(2) * ratio * ratio;
     }
 }
