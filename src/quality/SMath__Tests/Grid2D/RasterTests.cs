@@ -169,6 +169,13 @@ public class RasterTests
         => Assert.Equal(new[] { (1, 1) }, Raster.Circle((1, 1), 0).ToArray());
 
     [Fact]
+    public void Disc_SquaredRadiusBeyondIntRange_KeepsRowWidth()
+    {
+        // the second row is sqrt(2 * radius - 1) wide to each side
+        Assert.Equal((-63245, -1_999_999_999), Raster.Disc((0, 0), 2_000_000_000).ElementAt(1));
+    }
+
+    [Fact]
     public void Disc_ContainsOnlyCellsInRadius()
     {
         foreach (var cell in Raster.Disc((0, 0), 4))

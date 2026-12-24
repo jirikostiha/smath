@@ -214,11 +214,11 @@ public static class Raster
         if (radius < 0)
             yield break;
 
-        var squaredRadius = radius * radius;
+        var squaredRadius = (long)radius * radius;
 
         for (var dy = -radius; dy <= radius; dy++)
         {
-            var dxMax = (int)Math.Sqrt(squaredRadius - (dy * dy));
+            var dxMax = (int)Math.Sqrt(squaredRadius - ((long)dy * dy));
             for (var dx = -dxMax; dx <= dxMax; dx++)
                 yield return (center.X + dx, center.Y + dy);
         }
