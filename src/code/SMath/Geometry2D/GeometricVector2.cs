@@ -207,8 +207,7 @@ public static class GeometricVector2
 
         public static N FromPolar<N>((N Radius, N Angle) vector1, (N Radius, N Angle) vector2)
             where N : IRootFunctions<N>, ITrigonometricFunctions<N>
-            => N.Sqrt(vector1.Radius * vector1.Radius + vector2.Radius * vector2.Radius
-                - N.CreateChecked(2) * vector1.Radius * vector2.Radius * N.Cos(vector2.Angle - vector1.Angle));
+            => PT.Cosine(vector1.Radius, vector2.Radius, vector2.Angle - vector1.Angle);
     }
 
     /// <summary>Direction from one to the other vector. It is not normalized.</summary>

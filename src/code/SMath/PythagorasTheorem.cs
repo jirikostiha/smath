@@ -57,8 +57,18 @@ public static class PT
     /// Law of cosines
     /// <a href="https://en.wikipedia.org/wiki/Law_of_cosines">Wikipedia</a>
     /// </summary>
+    /// <remarks>
+    /// Evaluated as <c>sqrt((a1 - a2)^2 + 4 * a1 * a2 * sin(angle / 2)^2)</c>, which equals it. The textbook form cancels
+    /// for a small angle, down to the root of a negative number.
+    /// </remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static N Cosine<N>(N a1, N a2, N angle)
         where N : IRootFunctions<N>, ITrigonometricFunctions<N>
-        => N.Sqrt((a1 * a1) + (a2 * a2) - (N.CreateChecked(2) * a1 * a2 * N.Cos(angle)));
+    {
+        var difference = a1 - a2;
+        var two = N.CreateChecked(2);
+        var chord = two * N.Sin(angle / two);
+
+        return N.Sqrt((difference * difference) + (chord * a1 * (chord * a2)));
+    }
 }

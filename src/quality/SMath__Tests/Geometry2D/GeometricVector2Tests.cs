@@ -231,4 +231,22 @@ public class GeometricVector2Tests
 
     [Fact]
     public void RejectionFromAZeroDirectionIsTheVector() => Assert.Equal((3d, 4d), GeometricVector2.Rejection.FromCartesian((3d, 4d), (0d, 0d)));
+
+    [Fact]
+    public void DistanceFromPolar_OfNearVectors_KeepsThePrecision()
+    {
+        const double radius = 9.497784469042806;
+
+        Assert.Equal(1e-9, GeometricVector2.Distance.FromPolar((1d, 0d), (1d, 1e-9)), 1e-20);
+        Assert.Equal(double.BitIncrement(radius) - radius, GeometricVector2.Distance.FromPolar((radius, 1d), (double.BitIncrement(radius), 1d)), 1e-30);
+        Assert.Equal(5d, GeometricVector2.Distance.FromPolar((3d, 0.5d), (4d, 0.5d + (Math.PI / 2d))), 12);
+    }
+
+    [Fact]
+    public void MagnitudeFromTwoPolarVectors_OfNearlyOppositeVectors_IsNotNaN()
+    {
+        const double magnitude = 9.497784469042806;
+
+        Assert.Equal(0d, GeometricVector2.Magnitude.FromTwoPolarVectors(magnitude, double.BitIncrement(magnitude), Math.PI), 12);
+    }
 }
