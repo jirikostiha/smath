@@ -13,14 +13,20 @@ public static class ArithmeticSeries
     public static string PlainTextFormula => "s(n) = n * (2 * a(1) + (n - 1) * d) / 2";
 
     /// <summary>Sum of the first <paramref name="n"/> terms of <see cref="ArithmeticSequence"/>.</summary>
-    /// <remarks>The numerator is always even, so the closed form stays exact for integer number types too.</remarks>
+    /// <remarks>
+    /// The even one of n and n - 1 is halved before it is multiplied out, so the closed form stays exact for integer
+    /// number types too and only the result itself has to fit into them.
+    /// </remarks>
     public static N Term<N>(N initial, N difference, int n)
         where N : INumberBase<N>
-        => n <= 0
-            ? N.Zero
-            : N.CreateChecked(n)
-                * (N.CreateChecked(2) * initial + N.CreateChecked(n - 1) * difference)
-                / N.CreateChecked(2);
+    {
+        if (n <= 0)
+            return N.Zero;
+
+        return int.IsEvenInteger(n)
+            ? N.CreateChecked(n / 2) * (initial + initial + N.CreateChecked(n - 1) * difference)
+            : N.CreateChecked(n) * (initial + N.CreateChecked((n - 1) / 2) * difference);
+    }
 
     /// <summary>Enumerate the first <paramref name="count"/> partial sums.</summary>
     public static IEnumerable<N> Terms<N>(N initial, N difference, int count)

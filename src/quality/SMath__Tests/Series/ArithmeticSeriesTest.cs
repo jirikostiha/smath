@@ -19,7 +19,6 @@ public class ArithmeticSeriesTest
     [Fact]
     public void Term_OfIntegersIsExact()
     {
-        // the closed form halves an always even numerator
         Assert.Equal(55, ArithmeticSeries.Term(1, 1, 10));
         Assert.Equal(45, ArithmeticSeries.Term(0, 1, 10));
     }
@@ -59,4 +58,10 @@ public class ArithmeticSeriesTest
 
         Assert.Throws<ArgumentException>(() => ArithmeticSeries.Terms(0d, 1d, 3, tooShort));
     }
+
+    [Theory]
+    [InlineData(50000, 1250025000)]
+    [InlineData(65535, 2147450880)]
+    public void Term_NumeratorBeyondTheRange_DoesNotOverflow(int n, int expected)
+        => Assert.Equal(expected, ArithmeticSeries.Term(1, 1, n));
 }
