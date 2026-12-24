@@ -668,8 +668,14 @@ public static class Point3
             return NInt.Zero;
 
         var two = NInt.CreateChecked(2);
-        return (two * distance + NInt.One) * (two * distance * distance + two * distance + NInt.CreateChecked(3))
-            / NInt.CreateChecked(3);
+        var three = NInt.CreateChecked(3);
+        var factor1 = two * distance + NInt.One;
+        var factor2 = two * distance * distance + two * distance + three;
+
+        // one of the factors is a multiple of three, divided first only the result has to fit into the type
+        return NInt.IsZero(factor1 % three)
+            ? factor1 / three * factor2
+            : factor1 * (factor2 / three);
     }
 
     /// <summary>Count of coordinates at exact Chebyshev distance from a center point. Unbounded.</summary>

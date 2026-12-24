@@ -455,4 +455,12 @@ public class Point3CoordinatesTests
         Assert.Equal(0, Point3.CoordinatesInManhattanDistanceRange(s_center, 3, 2, buffer));
         Assert.Equal(0, Point3.CoordinatesUpToChebyshevDistance(s_center, -1, buffer));
     }
+
+    [Fact]
+    public void ManhattanBallCount_FittingTheType_DoesNotOverflow()
+    {
+        Assert.Equal(973_622_401, Point3.ManhattanBallCount(900));
+        Assert.Equal((short)11_521, Point3.ManhattanBallCount((short)20));
+        Assert.Equal((sbyte)63, Point3.ManhattanBallCount((sbyte)3));
+    }
 }
