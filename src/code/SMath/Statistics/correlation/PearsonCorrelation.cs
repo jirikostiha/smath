@@ -107,7 +107,7 @@ public static class PearsonCorrelation
     // the shifted index runs past the sequence at one end, the nearest edge value stands in for it
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int ClampedIndex(int index, int shift, int length)
-        => int.Clamp(index + shift, 0, length - 1);
+        => (int)long.Clamp((long)index + shift, 0, length - 1);
 
     /// <summary>Pearson cross-correlation.</summary>
     public static class Cross
@@ -118,24 +118,30 @@ public static class PearsonCorrelation
         {
             foreach (var lag in lags)
             {
-                if (lag >= NInt.Zero)
+                var shift = ClampedLag(lag, aSequence.Count);
+                if (shift >= 0)
                 {
                     yield return (
                         lag,
                         PearsonCorrelation.Eval(
-                            aSequence.Take(aSequence.Count - int.CreateChecked(lag)),
-                            bSequence.Skip(int.CreateChecked(lag))));
+                            aSequence.Take(aSequence.Count - shift),
+                            bSequence.Skip(shift)));
                 }
                 else
                 {
                     yield return (
                         lag,
                         PearsonCorrelation.Eval(
-                            aSequence.Skip(int.Abs(int.CreateChecked(lag))),
-                            bSequence.Take(bSequence.Count - int.Abs(int.CreateChecked(lag)))));
+                            aSequence.Skip(int.Abs(shift)),
+                            bSequence.Take(bSequence.Count - int.Abs(shift))));
                 }
             }
         }
+
+        // no pairs are left from the lag of the whole length on, the coefficient is undefined then
+        private static int ClampedLag<NInt>(NInt lag, int length)
+            where NInt : IBinaryInteger<NInt>
+            => int.Clamp(int.CreateChecked(lag), -length, length);
 
         /// <summary>Cross-correlation using the product-moment formula with edge clamping.</summary>
         public static IEnumerable<(NInt Lag, double Coef)> EvalPerf<N, NInt>(IList<N> aSequence, IList<N> bSequence, IEnumerable<NInt> lags)
@@ -163,7 +169,7 @@ public static class PearsonCorrelation
 
             for (int i = 0; i < lags.Length; i++)
             {
-                var lag = int.CreateChecked(lags[i]);
+                var lag = ClampedLag(lags[i], aSequence.Length);
                 destination[i] = lag >= 0
                     ? PearsonCorrelation.Eval(aSequence[..(aSequence.Length - lag)], bSequence[lag..])
                     : PearsonCorrelation.Eval(aSequence[int.Abs(lag)..], bSequence[..(bSequence.Length - int.Abs(lag))]);
