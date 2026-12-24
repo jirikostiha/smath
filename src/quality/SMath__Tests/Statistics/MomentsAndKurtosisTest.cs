@@ -139,4 +139,14 @@ public class MomentsAndKurtosisTest
         Assert.True(double.IsNaN(StandardizedMoment.Eval(new[] { 5d, 5d, 5d }, degree)));
         Assert.True(double.IsNaN(StandardizedMoment.Eval(new ReadOnlySpan<double>(new[] { 5d, 5d, 5d }), degree)));
     }
+
+    [Fact]
+    public void StandardizedMoment_ConstantWithRoundedMean_ReturnsNaN()
+    {
+        // the sum of three times 0.1 is rounded, the mean is not exactly 0.1 then
+        double[] data = [0.1, 0.1, 0.1];
+
+        Assert.True(double.IsNaN(Skewness.Eval(data.AsEnumerable())));
+        Assert.True(double.IsNaN(Skewness.Eval(new ReadOnlySpan<double>(data))));
+    }
 }

@@ -61,19 +61,17 @@ public static class StandardizedMoment
 
         var mean = ArithmeticMean.Eval(list);
         double sumK = 0;
-        double sum2 = 0;
 
         for (int i = 0; i < list.Count; i++)
         {
             var diff = double.CreateChecked(list[i]) - mean;
-            sum2 += diff * diff;
             sumK += double.Pow(diff, degree);
         }
 
-        var m2 = sum2 / list.Count;
         var mk = sumK / list.Count;
 
-        var stdev = double.Sqrt(m2);
+        // the running mean of a constant sequence is exact, the mean above is rounded and leaves a false deviation
+        var stdev = StandardDeviation.Population.Eval(list);
         if (stdev == 0) return double.NaN;
 
         // exact by definition, the shortcut only after the checks keeps the degrees consistent:
@@ -92,19 +90,17 @@ public static class StandardizedMoment
 
         var mean = ArithmeticMean.Eval(sequence);
         double sumK = 0;
-        double sum2 = 0;
 
         for (int i = 0; i < sequence.Length; i++)
         {
             var diff = double.CreateChecked(sequence[i]) - mean;
-            sum2 += diff * diff;
             sumK += double.Pow(diff, degree);
         }
 
-        var m2 = sum2 / sequence.Length;
         var mk = sumK / sequence.Length;
 
-        var stdev = double.Sqrt(m2);
+        // the running mean of a constant sequence is exact, the mean above is rounded and leaves a false deviation
+        var stdev = StandardDeviation.Population.Eval(sequence);
         if (stdev == 0) return double.NaN;
 
         // exact by definition, the shortcut only after the checks keeps the degrees consistent:
