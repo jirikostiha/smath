@@ -162,4 +162,48 @@ public class PearsonCorrelationTest
 
         Assert.Equal(1d, PearsonCorrelation.EvalPerf(seq, seq, 0), 9);
     }
+
+    [Fact]
+    public void Eval_MomentsBeyondTheRangeOfTheProduct_StillCorrelates()
+    {
+        // each moment is about 1e200, their product overflows to infinity and would give zero
+        var seq = new[] { 1e100, 2e100, 3e100 };
+
+        Assert.Equal(1d, PearsonCorrelation.Eval(seq, seq), 9);
+        Assert.Equal(1d, PearsonCorrelation.Eval(new ReadOnlySpan<double>(seq), new ReadOnlySpan<double>(seq)), 9);
+    }
+
+    [Fact]
+    public void Eval_FullCorrelation_IsNotOverOne()
+    {
+        // the coefficient is rounded over one without a limit
+        double[] a = [0.32163459403516476, 0.9247190290711443, 0.6819551245691046];
+        var b = a.Select(x => (x * 3.7) + 1).ToArray();
+
+        Assert.True(PearsonCorrelation.Weighted.Eval<double>(a.AsSpan(), b.AsSpan(), a.AsSpan()) <= 1d);
+    }
+
+    [Fact]
+    public void EvalPerf_LagBeyondTheIndexRange_ClampsToTheEdge()
+    {
+        // every index is clamped to the last element, a constant sequence has no coefficient
+        double[] sequence = [1d, 2d, 3d];
+
+        Assert.Equal(double.NaN, PearsonCorrelation.EvalPerf(sequence, sequence, int.MaxValue));
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(-4)]
+    [InlineData(int.MinValue)]
+    public void Cross_LagOfTheWholeLengthOrMore_IsNaN(int lag)
+    {
+        double[] sequence = [1d, 2d, 3d];
+        var destination = new double[1];
+        PearsonCorrelation.Cross.Eval<double, int>(sequence, sequence, [lag], destination);
+
+        Assert.Equal(double.NaN, destination[0]);
+        Assert.Equal(double.NaN, PearsonCorrelation.Cross.Eval(sequence, sequence, new[] { lag }).Single().Coef);
+    }
 }

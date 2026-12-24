@@ -37,14 +37,18 @@ internal struct CoMomentAccumulator
 
     /// <summary> Pearson correlation coefficient, undefined for less than two pairs or a constant sequence. </summary>
     public readonly double PearsonCoefficient
-    {
-        get
-        {
-            if (Count < 2)
-                return double.NaN;
+        => Count > 1 ? Coefficient(_coMoment, _momentA, _momentB) : double.NaN;
 
-            var denominator = double.Sqrt(_momentA * _momentB);
-            return denominator != 0 ? _coMoment / denominator : double.NaN;
-        }
+    /// <summary> Correlation coefficient from the moments, in the range [-1, 1], undefined when a moment is zero. </summary>
+    public static double Coefficient(double coMoment, double momentA, double momentB)
+    {
+        // one root is exact for equal moments, two are needed when the product leaves the range of the type
+        var product = momentA * momentB;
+        var denominator = double.IsNormal(product)
+            ? double.Sqrt(product)
+            : double.Sqrt(momentA) * double.Sqrt(momentB);
+
+        // rounding alone can take a full correlation over one
+        return denominator != 0 ? double.Clamp(coMoment / denominator, -1d, 1d) : double.NaN;
     }
 }

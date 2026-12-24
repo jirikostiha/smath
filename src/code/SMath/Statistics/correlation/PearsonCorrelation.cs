@@ -367,10 +367,9 @@ public static class PearsonCorrelation
                 _coMoment += weight * deltaA * (b - _meanB);
             }
 
-            // the common divisor by the sum of weights cancels out, so the moments are used as they are,
-            // and the roots are taken apart to not overflow on their product
+            // the common divisor by the sum of weights cancels out, so the moments are used as they are
             public readonly double Coefficient
-                => _coMoment / (double.Sqrt(_momentA) * double.Sqrt(_momentB));
+                => CoMomentAccumulator.Coefficient(_coMoment, _momentA, _momentB);
         }
     }
 }
