@@ -51,4 +51,16 @@ public class GeneralisedFibonacciSequenceTest
         Assert.Equal(5, count);
         Assert.Equal(GeneralisedFibonacciSequence.Terms(-1d, 2d, 5).ToArray(), buffer[..count].ToArray());
     }
+
+    [Fact]
+    public void LastTermThatFits_DoesNotOverflow()
+    {
+        decimal[] expected = [1m, decimal.MaxValue];
+        var buffer = new decimal[2];
+        GeneralisedFibonacciSequence.Terms(1m, decimal.MaxValue, 2, buffer);
+
+        Assert.Equal(decimal.MaxValue, GeneralisedFibonacciSequence.Term(1m, decimal.MaxValue, 2));
+        Assert.Equal(expected, GeneralisedFibonacciSequence.Terms(1m, decimal.MaxValue, 2));
+        Assert.Equal(expected, buffer);
+    }
 }

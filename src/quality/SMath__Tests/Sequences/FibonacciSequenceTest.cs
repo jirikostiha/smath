@@ -55,4 +55,18 @@ public class FibonacciSequenceTest
 
         Assert.Throws<ArgumentException>(() => FibonacciSequence.Terms<uint>(3, tooShort));
     }
+
+    [Fact]
+    public void LastTermThatFits_DoesNotOverflow()
+    {
+        // the 141st term does not fit into decimal
+        const decimal last = 50095301248058391139327916261m;
+
+        Assert.Equal(last, FibonacciSequence.Term<decimal>(140));
+        Assert.Equal(last, FibonacciSequence.Terms<decimal>(140).Last());
+
+        var buffer = new decimal[140];
+        FibonacciSequence.Terms<decimal>(140, buffer);
+        Assert.Equal(last, buffer[^1]);
+    }
 }

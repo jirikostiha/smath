@@ -19,12 +19,15 @@ public static class FibonacciSequence
         if (n <= 0)
             throw new ArgumentOutOfRangeException(nameof(n), "Position has to be a positive number.");
 
+        if (n == 1)
+            return N.Zero;
+
         var previous = N.Zero;
         var current = N.One;
-        for (int i = 1; i < n; i++)
+        for (int i = 2; i < n; i++)
             (previous, current) = (current, previous + current);
 
-        return previous;
+        return current;
     }
 
     /// <summary>Enumerate the first <paramref name="count"/> Fibonacci numbers, starting from zero.</summary>
@@ -36,7 +39,9 @@ public static class FibonacciSequence
         for (int n = 1; n <= count; n++)
         {
             yield return previous;
-            (previous, current) = (current, previous + current);
+
+            // the term after the last one is not needed and could overflow
+            (previous, current) = (current, n < count - 1 ? previous + current : current);
         }
     }
 
@@ -61,7 +66,9 @@ public static class FibonacciSequence
         for (int n = 1; n <= count; n++)
         {
             destination[n - 1] = previous;
-            (previous, current) = (current, previous + current);
+
+            // the term after the last one is not needed and could overflow
+            (previous, current) = (current, n < count - 1 ? previous + current : current);
         }
 
         return count;
