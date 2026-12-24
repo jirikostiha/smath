@@ -29,6 +29,13 @@ public class CombinationsTest
         Assert.Equal(0, Combinations.Count(-1, 0));
     }
 
+    [Fact]
+    public void Count_NBitsWide_ReturnsMaxValue()
+    {
+        Assert.Equal(uint.MaxValue, Combinations.Count<uint>(32));
+        Assert.Equal(ulong.MaxValue, Combinations.Count<ulong>(64));
+    }
+
     [Theory]
     [MemberData(nameof(CountForTuple2FromN))]
     public void Tuple2(int n, int _, int expected)

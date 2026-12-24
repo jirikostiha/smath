@@ -21,7 +21,8 @@ public static class Combinations
         if (n <= NInt.Zero)
             return NInt.Zero;
 
-        return (NInt.One << int.CreateChecked(n)) - NInt.One;
+        // a shift by the full bit width is masked to zero, so the shift is split in two
+        return ((NInt.One << (int.CreateChecked(n) - 1)) << 1) - NInt.One;
     }
 
     /// <summary>Counts k-combinations of <paramref name="n"/>.</summary>
