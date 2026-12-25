@@ -25,6 +25,12 @@ public static class PermutationsWithRepetition
     public static IEnumerable<NInt[]> Tuples<NInt>(NInt n, NInt k)
         where NInt : IBinaryInteger<NInt>
     {
+        if (k == NInt.Zero && !NInt.IsNegative(n))
+        {
+            yield return []; // the only selection of nothing
+            yield break;
+        }
+
         if (n <= NInt.Zero || k <= NInt.Zero)
             yield break;
 

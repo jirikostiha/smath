@@ -97,8 +97,14 @@ public static class Combinations
     public static IEnumerable<NInt[]> Tuples<NInt>(NInt n, NInt k)
         where NInt : IBinaryInteger<NInt>
     {
-        if (k <= NInt.Zero || n < k)
+        if (NInt.IsNegative(k) || n < k)
             yield break;
+
+        if (k == NInt.Zero)
+        {
+            yield return []; // the only selection of nothing
+            yield break;
+        }
 
         int size = int.CreateChecked(k);
         int lastIndex = int.CreateChecked(n) - 1;

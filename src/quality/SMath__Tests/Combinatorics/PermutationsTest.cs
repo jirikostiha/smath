@@ -115,4 +115,17 @@ public class PermutationsTest
         yield return new object[] { 6, 4, 360 };
     }
     #endregion
+
+    [Theory]
+    [InlineData(5, 0)]
+    [InlineData(0, 0)]
+    [InlineData(-1, 0)]
+    [InlineData(3, -1)]
+    public void Tuples_OfNoItem_MatchCount(int n, int k)
+    {
+        var tuples = Permutations.Tuples(n, k).ToArray();
+
+        Assert.Equal(Permutations.Count(n, k), tuples.Length);
+        Assert.All(tuples, Assert.Empty);
+    }
 }

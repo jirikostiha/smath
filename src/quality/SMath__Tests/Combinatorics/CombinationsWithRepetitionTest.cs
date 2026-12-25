@@ -81,4 +81,17 @@ public class CombinationsWithRepetitionTest
         yield return new object[] { 6, 4, 126 };
     }
     #endregion
+
+    [Theory]
+    [InlineData(5, 0)]
+    [InlineData(0, 0)]
+    [InlineData(-1, 0)]
+    [InlineData(3, -1)]
+    public void Tuples_OfNoItem_MatchCount(int n, int k)
+    {
+        var tuples = CombinationsWithRepetition.Tuples(n, k).ToArray();
+
+        Assert.Equal(CombinationsWithRepetition.Count(n, k), tuples.Length);
+        Assert.All(tuples, Assert.Empty);
+    }
 }

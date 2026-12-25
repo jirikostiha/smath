@@ -81,4 +81,17 @@ public class PermutationsWithRepetitionTest
         yield return new object[] { 6, 4, 1296 };
     }
     #endregion
+
+    [Theory]
+    [InlineData(5, 0)]
+    [InlineData(0, 0)]
+    [InlineData(-1, 0)]
+    [InlineData(3, -1)]
+    public void Tuples_OfNoItem_MatchCount(int n, int k)
+    {
+        var tuples = PermutationsWithRepetition.Tuples(n, k).ToArray();
+
+        Assert.Equal(PermutationsWithRepetition.Count(n, k), tuples.Length);
+        Assert.All(tuples, Assert.Empty);
+    }
 }
