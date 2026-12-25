@@ -1,4 +1,4 @@
-﻿using SMath.Functions1;
+using SMath.Functions1;
 using Xunit;
 
 namespace SMath.Geometry2D;

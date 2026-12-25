@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using SMath.Sequences;
 
 namespace SMath.Series;
