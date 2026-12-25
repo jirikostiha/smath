@@ -232,4 +232,15 @@ public class GridPathfinderTests
     [Fact]
     public void EuclideanHeuristic_OfADiagonal_IsAdmissible()
         => Assert.True(new EuclideanHeuristic().Estimate(0, 0, 5, 5) <= 5 * GridStep.DiagonalCost);
+
+    [Fact]
+    public void Heuristics_BeyondTheRange_AreTheMaximum()
+    {
+        Assert.Equal(int.MaxValue, default(ManhattanHeuristic).Estimate(0, 0, 2_000_000, 2_000_000));
+        Assert.Equal(int.MaxValue, default(ChebyshevHeuristic).Estimate(int.MinValue, 0, int.MaxValue, 0));
+        Assert.Equal(int.MaxValue, default(OctileHeuristic).Estimate(int.MinValue, 0, int.MaxValue, 0));
+        Assert.Equal(int.MaxValue, default(EuclideanHeuristic).Estimate(int.MinValue, 0, int.MaxValue, 0));
+        Assert.Equal(int.MaxValue, new WeightedHeuristic<ManhattanHeuristic>(default, 3, 2).Estimate(0, 0, 2_000_000, 0));
+        Assert.Equal(1_500_000_000, new WeightedHeuristic<ManhattanHeuristic>(default, 3, 2).Estimate(0, 0, 1_000_000, 0));
+    }
 }

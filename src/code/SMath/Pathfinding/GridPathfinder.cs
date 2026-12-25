@@ -132,7 +132,7 @@ public sealed class GridPathfinder
                 var neighbor = (ny * Width) + nx;
 
                 if (TryRelax(current, neighbor, neighborCost))
-                    _open.Push(neighbor, neighborCost + heuristic.Estimate(nx, ny, target.X, target.Y));
+                    _open.Push(neighbor, int.CreateSaturating((long)neighborCost + heuristic.Estimate(nx, ny, target.X, target.Y)));
             }
         }
 

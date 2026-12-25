@@ -12,7 +12,7 @@ namespace SMath.Pathfinding;
 /// </remarks>
 public interface IGridHeuristic
 {
-    /// <summary> Estimate the cost between two cells. </summary>
+    /// <summary> Estimate the cost between two cells. A cost beyond the type is <see cref="int.MaxValue"/>. </summary>
     int Estimate(int fromX, int fromY, int toX, int toY);
 }
 
@@ -52,7 +52,7 @@ public readonly struct ManhattanHeuristic : IGridHeuristic
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int Estimate(int fromX, int fromY, int toX, int toY)
-        => GridStep.StraightCost * Point2.ManhattanDistance((toX, toY), (fromX, fromY));
+        => int.CreateSaturating(GridStep.StraightCost * Point2.ManhattanDistance<long>((toX, toY), (fromX, fromY)));
 }
 
 /// <summary>Chebyshev heuristic. It is admissible for the 8-neighborhood with an equally priced diagonal step.</summary>
@@ -62,7 +62,7 @@ public readonly struct ChebyshevHeuristic : IGridHeuristic
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int Estimate(int fromX, int fromY, int toX, int toY)
-        => GridStep.StraightCost * Point2.ChebyshevDistance((toX, toY), (fromX, fromY));
+        => int.CreateSaturating(GridStep.StraightCost * Point2.ChebyshevDistance<long>((toX, toY), (fromX, fromY)));
 }
 
 /// <summary>
@@ -75,12 +75,12 @@ public readonly struct OctileHeuristic : IGridHeuristic
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int Estimate(int fromX, int fromY, int toX, int toY)
     {
-        var dx = Math.Abs(toX - fromX);
-        var dy = Math.Abs(toY - fromY);
+        var dx = Math.Abs((long)toX - fromX);
+        var dy = Math.Abs((long)toY - fromY);
 
         // straight steps for the whole span plus the discount of the shorter, diagonally walked one
-        return (GridStep.StraightCost * (dx + dy))
-            + ((GridStep.DiagonalCost - (2 * GridStep.StraightCost)) * Math.Min(dx, dy));
+        return int.CreateSaturating((GridStep.StraightCost * (dx + dy))
+            + ((GridStep.DiagonalCost - (2 * GridStep.StraightCost)) * Math.Min(dx, dy)));
     }
 }
 
@@ -95,11 +95,11 @@ public readonly struct EuclideanHeuristic : IGridHeuristic
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int Estimate(int fromX, int fromY, int toX, int toY)
     {
-        var dx = toX - fromX;
-        var dy = toY - fromY;
+        var dx = (double)toX - fromX;
+        var dy = (double)toY - fromY;
 
         // squares in double, the int sum wraps around beyond a span of 46340 cells
-        var euclidean = (int)(GridStep.StraightCost * Math.Sqrt(((double)dx * dx) + ((double)dy * dy)));
+        var euclidean = int.CreateSaturating(GridStep.StraightCost * Math.Sqrt((dx * dx) + (dy * dy)));
 
         return Math.Min(euclidean, default(OctileHeuristic).Estimate(fromX, fromY, toX, toY));
     }
@@ -135,5 +135,5 @@ public readonly struct WeightedHeuristic<THeuristic> : IGridHeuristic
 
     /// <inheritdoc/>
     public int Estimate(int fromX, int fromY, int toX, int toY)
-        => _heuristic.Estimate(fromX, fromY, toX, toY) * _numerator / _denominator;
+        => int.CreateSaturating((long)_heuristic.Estimate(fromX, fromY, toX, toY) * _numerator / _denominator);
 }
