@@ -63,4 +63,12 @@ public class GaussianFunctionTests
         // -x * e^(-x^2/2)
         Assert.Equal(-0.606531d, GaussianFunction.DerivativeEval(1d, 1d, 0d, 1d), 6);
     }
+
+    [Theory]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void DerivativeEval_AtInfinity_IsZero(double x)
+    {
+        Assert.Equal(0d, GaussianFunction.DerivativeEval(x, 1d, 0d, 1d));
+    }
 }

@@ -46,5 +46,9 @@ public class GaussianFunction : IMathFunction, ISingleDomain
 
     public static N DerivativeEval<N>(N x, N a, N b, N c)
         where N : IExponentialFunctions<N>
-        => -((x - b) / Power2.Eval(c)) * Eval(x, a, b, c);
+    {
+        // the exponential vanishes faster than the other factor grows, also where that one is infinite
+        var value = Eval(x, a, b, c);
+        return N.IsZero(value) ? N.Zero : -((x - b) / Power2.Eval(c)) * value;
+    }
 }
