@@ -103,4 +103,24 @@ public class Line3Tests
     {
         Assert.Equal(0, Line3.Segment.Points.FromPoints((0d, 0d, 0d), (1d, 1d, 1d), count, Span<(double X, double Y, double Z)>.Empty));
     }
+
+    [Fact]
+    public void LineDistance_OfParallelLinesWithRoundedPoints_IsTheirDistance()
+    {
+        var random = new Random(1);
+        for (int i = 0; i < 1000; i++)
+        {
+            var direction = Next(1);
+            var point1 = Next(100);
+            var point2 = Next(100);
+            var line1Point2 = (point1.X + direction.X * 3, point1.Y + direction.Y * 3, point1.Z + direction.Z * 3);
+            var line2Point2 = (point2.X - direction.X * 7, point2.Y - direction.Y * 7, point2.Z - direction.Z * 7);
+
+            var expected = Line3.And.Point.Distance.FromPoints(point1, line1Point2, point2);
+            Assert.Equal(expected, Line3.And.Line.Distance.FromPoints(point1, line1Point2, point2, line2Point2), 1e-9);
+        }
+
+        (double X, double Y, double Z) Next(double size)
+            => ((random.NextDouble() - 0.5) * size, (random.NextDouble() - 0.5) * size, (random.NextDouble() - 0.5) * size);
+    }
 }

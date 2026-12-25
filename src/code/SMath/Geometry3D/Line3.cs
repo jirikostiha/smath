@@ -56,25 +56,35 @@ public static class Line3
         /// <summary>Line and line investigation.</summary>
         public static class Line
         {
-            /// <summary>Shortest distance between two lines. Zero when they intersect.</summary>
+            /// <summary>Shortest distance between two lines. Zero when they intersect. Lines parallel within the rounding of their points count as parallel.</summary>
             /// <remarks><a href="https://en.wikipedia.org/wiki/Skew_lines#Distance">Wikipedia</a></remarks>
             public static class Distance
             {
                 public static N FromPoints<N>(
                     (N X, N Y, N Z) line1Point1, (N X, N Y, N Z) line1Point2,
                     (N X, N Y, N Z) line2Point1, (N X, N Y, N Z) line2Point2)
-                    where N : IRootFunctions<N>
+                    where N : IFloatingPointIeee754<N>
                 {
                     var direction1 = GeometricVector3.Direction.FromCartesian(line1Point1, line1Point2);
                     var direction2 = GeometricVector3.Direction.FromCartesian(line2Point1, line2Point2);
                     var normal = GeometricVector3.CrossProduct.FromCartesian(direction1, direction2);
                     var length = GeometricVector3.Magnitude.FromCartesian(normal);
-                    if (length == N.Zero) // parallel lines
+
+                    // The points are rounded, so parallel lines give a normal that is not zero but has a random direction.
+                    var error = N.CreateTruncating(2) * GeometricVector3.OrthonormalBasis.RoundingUnit<N>()
+                        * ((Extent(line1Point1, line1Point2) * GeometricVector3.Magnitude.FromCartesian(direction2))
+                            + (Extent(line2Point1, line2Point2) * GeometricVector3.Magnitude.FromCartesian(direction1)));
+                    if (length <= error)
                         return Point.Distance.FromPoints(line1Point1, line1Point2, line2Point1);
 
                     var offset = GeometricVector3.Direction.FromCartesian(line1Point1, line2Point1);
                     return N.Abs(GeometricVector3.DotProduct.FromCartesian(offset, normal)) / length;
                 }
+
+                // size of the coordinates, which the rounding error of a direction between the points grows with
+                private static N Extent<N>((N X, N Y, N Z) point1, (N X, N Y, N Z) point2)
+                    where N : IRootFunctions<N>
+                    => GeometricVector3.Magnitude.FromCartesian(point1) + GeometricVector3.Magnitude.FromCartesian(point2);
             }
 
             /// <summary>Pair of the closest points of two lines.</summary>
