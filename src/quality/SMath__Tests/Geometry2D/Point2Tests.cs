@@ -265,4 +265,35 @@ public class Point2Tests
         Assert.Equal(5u, Point2.ManhattanDistance((1u, 5u), (3u, 2u)));
         Assert.Equal(3u, Point2.ChebyshevDistance((1u, 2u), (3u, 5u)));
     }
+
+    [Fact]
+    public void Counts_BeyondTheRange_Throw()
+    {
+        Assert.Throws<OverflowException>(() => Point2.ManhattanCircleCount(int.MaxValue / 2));
+        Assert.Throws<OverflowException>(() => Point2.ManhattanDiskCount(40_000));
+        Assert.Throws<OverflowException>(() => Point2.ChebyshevRingCount(int.MaxValue / 4));
+        Assert.Throws<OverflowException>(() => Point2.ChebyshevSquareCount(40_000));
+    }
+
+    [Fact]
+    public void Coordinates_IntoBuffer_OfCountBeyondTheirType_AreWritten()
+    {
+        // none of the counts fits into sbyte
+        const sbyte distance = 40;
+        (sbyte X, sbyte Y) center = (1, 2);
+        var buffer = new (sbyte X, sbyte Y)[10_000];
+
+        Assert.Equal(160, Point2.CoordinatesAtManhattanDistance(center, distance, buffer));
+        Assert.Equal(3_281, Point2.CoordinatesUpToManhattanDistance(center, distance, buffer));
+        Assert.Equal(3_280, Point2.CoordinatesInManhattanDistanceRange(center, (sbyte)1, distance, buffer));
+        Assert.Equal(320, Point2.CoordinatesAtChebyshevDistance(center, distance, buffer));
+        Assert.Equal(6_561, Point2.CoordinatesUpToChebyshevDistance(center, distance, buffer));
+        Assert.Equal(6_560, Point2.CoordinatesInChebyshevDistanceRange(center, (sbyte)1, distance, buffer));
+        Assert.Throws<ArgumentException>(() => Point2.CoordinatesUpToManhattanDistance(center, distance, new (sbyte X, sbyte Y)[3_280]));
+        Assert.Throws<ArgumentException>(() => Point2.CoordinatesUpToChebyshevDistance((0L, 0L), long.MaxValue, new (long X, long Y)[1]));
+    }
+
+    [Fact]
+    public void CoordinatesInChebyshevDistanceRange_OfUnsignedNumbersFromZero_FillsTheExactBuffer()
+        => Assert.Equal(9, Point2.CoordinatesInChebyshevDistanceRange((5u, 5u), 0u, 1u, new (uint X, uint Y)[9]));
 }

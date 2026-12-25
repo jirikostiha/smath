@@ -492,42 +492,46 @@ public static class Point2
 
     /// <summary>Count of coordinates at exact Manhattan distance from a center point. Unbounded.</summary>
     /// <remarks> The taxicab circle has 4*distance coordinates, distance 0 gives the center only. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt ManhattanCircleCount<NInt>(NInt distance)
         where NInt : IBinaryInteger<NInt>
         => distance < NInt.Zero
             ? NInt.Zero
             : distance == NInt.Zero
                 ? NInt.One
-                : NInt.CreateChecked(4) * distance;
+                : checked(NInt.CreateChecked(4) * distance);
 
     /// <summary>Count of coordinates up to the Manhattan distance from a center point, center included. Unbounded.</summary>
     /// <remarks> The taxicab disk has 2*d^2 + 2*d + 1 coordinates. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt ManhattanDiskCount<NInt>(NInt distance)
         where NInt : IBinaryInteger<NInt>
         => distance < NInt.Zero
             ? NInt.Zero
-            : NInt.CreateChecked(2) * distance * distance + NInt.CreateChecked(2) * distance + NInt.One;
+            : checked(NInt.CreateChecked(2) * distance * distance + NInt.CreateChecked(2) * distance + NInt.One);
 
     /// <summary>Count of coordinates at exact Chebyshev distance from a center point. Unbounded.</summary>
     /// <remarks> The Chebyshev ring has 8*distance coordinates, distance 0 gives the center only. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt ChebyshevRingCount<NInt>(NInt distance)
         where NInt : IBinaryInteger<NInt>
         => distance < NInt.Zero
             ? NInt.Zero
             : distance == NInt.Zero
                 ? NInt.One
-                : NInt.CreateChecked(8) * distance;
+                : checked(NInt.CreateChecked(8) * distance);
 
     /// <summary>Count of coordinates up to the Chebyshev distance from a center point, center included. Unbounded.</summary>
     /// <remarks> The Chebyshev square has (2*d + 1)^2 coordinates. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt ChebyshevSquareCount<NInt>(NInt distance)
         where NInt : IBinaryInteger<NInt>
     {
         if (distance < NInt.Zero)
             return NInt.Zero;
 
-        var side = NInt.CreateChecked(2) * distance + NInt.One;
-        return side * side;
+        var side = checked(NInt.CreateChecked(2) * distance + NInt.One);
+        return checked(side * side);
     }
 
     /// <summary>
@@ -544,7 +548,7 @@ public static class Point2
             return 0;
 
         // the count is known up front, so the capacity is checked once instead of on every write
-        if (NInt.CreateSaturating(destination.Length) < ManhattanCircleCount(distance))
+        if (destination.Length < ManhattanCircleCount(CountedDistance(distance)))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         var count = 0;
@@ -575,7 +579,7 @@ public static class Point2
         if (distance < NInt.Zero)
             return 0;
 
-        if (NInt.CreateSaturating(destination.Length) < ManhattanDiskCount(distance))
+        if (destination.Length < ManhattanDiskCount(CountedDistance(distance)))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         var count = 0;
@@ -643,7 +647,7 @@ public static class Point2
         var min = NInt.Max(minDistance, NInt.Zero);
 
         // the disk up to the minimum is the part that is left out, so the count is known up front
-        if (NInt.CreateSaturating(destination.Length) < ManhattanDiskCount(maxDistance) - ManhattanDiskCount(min - NInt.One))
+        if (destination.Length < ManhattanDiskCount(CountedDistance(maxDistance)) - ManhattanDiskCount(CountedDistance(min) - Int128.One))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         var count = 0;
@@ -689,7 +693,7 @@ public static class Point2
         if (distance < NInt.Zero)
             return 0;
 
-        if (NInt.CreateSaturating(destination.Length) < ChebyshevSquareCount(distance))
+        if (destination.Length < ChebyshevSquareCount(CountedDistance(distance)))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         var minX = center.X - distance;
@@ -720,7 +724,7 @@ public static class Point2
         if (distance < NInt.Zero)
             return 0;
 
-        if (NInt.CreateSaturating(destination.Length) < ChebyshevRingCount(distance))
+        if (destination.Length < ChebyshevRingCount(CountedDistance(distance)))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         // the edges of a single coordinate would write it more than once
@@ -769,7 +773,7 @@ public static class Point2
 
         var min = NInt.Max(minDistance, NInt.Zero);
 
-        if (NInt.CreateSaturating(destination.Length) < ChebyshevSquareCount(maxDistance) - ChebyshevSquareCount(min - NInt.One))
+        if (destination.Length < ChebyshevSquareCount(CountedDistance(maxDistance)) - ChebyshevSquareCount(CountedDistance(min) - Int128.One))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         var minX = center.X - maxDistance;
@@ -800,6 +804,14 @@ public static class Point2
 
         return count;
     }
+
+    /// <summary>
+    /// Distance in a type every count of coordinates fits into, also when it does not fit into the type of the coordinates.
+    /// Beyond the range of <see langword="int"/> no buffer is long enough, so the limit changes nothing.
+    /// </summary>
+    internal static Int128 CountedDistance<NInt>(NInt distance)
+        where NInt : IBinaryInteger<NInt>
+        => int.CreateSaturating(distance);
 
     /// <summary> Distance of two numbers. The lower one is subtracted, as the opposite difference wraps around in an unsigned type. </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

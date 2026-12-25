@@ -672,16 +672,18 @@ public static class Point3
 
     /// <summary>Count of coordinates at exact Manhattan distance from a center point. Unbounded.</summary>
     /// <remarks> The taxicab sphere, an octahedron surface, has 4*d^2 + 2 coordinates, distance 0 gives the center only. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt ManhattanSphereCount<NInt>(NInt distance)
         where NInt : IBinaryInteger<NInt>
         => distance < NInt.Zero
             ? NInt.Zero
             : distance == NInt.Zero
                 ? NInt.One
-                : NInt.CreateChecked(4) * distance * distance + NInt.CreateChecked(2);
+                : checked(NInt.CreateChecked(4) * distance * distance + NInt.CreateChecked(2));
 
     /// <summary>Count of coordinates up to the Manhattan distance from a center point, center included. Unbounded.</summary>
     /// <remarks> The taxicab ball, a solid octahedron, has (2*d + 1) * (2*d^2 + 2*d + 3) / 3 coordinates. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt ManhattanBallCount<NInt>(NInt distance)
         where NInt : IBinaryInteger<NInt>
     {
@@ -690,35 +692,37 @@ public static class Point3
 
         var two = NInt.CreateChecked(2);
         var three = NInt.CreateChecked(3);
-        var factor1 = two * distance + NInt.One;
-        var factor2 = two * distance * distance + two * distance + three;
+        var factor1 = checked(two * distance + NInt.One);
+        var factor2 = checked(two * distance * distance + two * distance + three);
 
         // one of the factors is a multiple of three, divided first only the result has to fit into the type
         return NInt.IsZero(factor1 % three)
-            ? factor1 / three * factor2
-            : factor1 * (factor2 / three);
+            ? checked(factor1 / three * factor2)
+            : checked(factor1 * (factor2 / three));
     }
 
     /// <summary>Count of coordinates at exact Chebyshev distance from a center point. Unbounded.</summary>
     /// <remarks> The Chebyshev shell, a cube surface, has 24*d^2 + 2 coordinates, distance 0 gives the center only. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt ChebyshevShellCount<NInt>(NInt distance)
         where NInt : IBinaryInteger<NInt>
         => distance < NInt.Zero
             ? NInt.Zero
             : distance == NInt.Zero
                 ? NInt.One
-                : NInt.CreateChecked(24) * distance * distance + NInt.CreateChecked(2);
+                : checked(NInt.CreateChecked(24) * distance * distance + NInt.CreateChecked(2));
 
     /// <summary>Count of coordinates up to the Chebyshev distance from a center point, center included. Unbounded.</summary>
     /// <remarks> The Chebyshev cube has (2*d + 1)^3 coordinates. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt ChebyshevCubeCount<NInt>(NInt distance)
         where NInt : IBinaryInteger<NInt>
     {
         if (distance < NInt.Zero)
             return NInt.Zero;
 
-        var side = NInt.CreateChecked(2) * distance + NInt.One;
-        return side * side * side;
+        var side = checked(NInt.CreateChecked(2) * distance + NInt.One);
+        return checked(side * side * side);
     }
 
     /// <summary>
@@ -735,7 +739,7 @@ public static class Point3
             return 0;
 
         // the count is known up front, so the capacity is checked once instead of on every write
-        if (NInt.CreateSaturating(destination.Length) < ManhattanSphereCount(distance))
+        if (destination.Length < ManhattanSphereCount(Point2.CountedDistance(distance)))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         var count = 0;
@@ -772,7 +776,7 @@ public static class Point3
         if (distance < NInt.Zero)
             return 0;
 
-        if (NInt.CreateSaturating(destination.Length) < ManhattanBallCount(distance))
+        if (destination.Length < ManhattanBallCount(Point2.CountedDistance(distance)))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         var count = 0;
@@ -852,7 +856,7 @@ public static class Point3
         var min = NInt.Max(minDistance, NInt.Zero);
 
         // the ball up to the minimum is the part that is left out, so the count is known up front
-        if (NInt.CreateSaturating(destination.Length) < ManhattanBallCount(maxDistance) - ManhattanBallCount(min - NInt.One))
+        if (destination.Length < ManhattanBallCount(Point2.CountedDistance(maxDistance)) - ManhattanBallCount(Point2.CountedDistance(min) - Int128.One))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         var count = 0;
@@ -901,7 +905,7 @@ public static class Point3
         if (distance < NInt.Zero)
             return 0;
 
-        if (NInt.CreateSaturating(destination.Length) < ChebyshevCubeCount(distance))
+        if (destination.Length < ChebyshevCubeCount(Point2.CountedDistance(distance)))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         var minX = center.X - distance;
@@ -937,7 +941,7 @@ public static class Point3
         if (distance < NInt.Zero)
             return 0;
 
-        if (NInt.CreateSaturating(destination.Length) < ChebyshevShellCount(distance))
+        if (destination.Length < ChebyshevShellCount(Point2.CountedDistance(distance)))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         // the edges of a single coordinate would write it more than once
@@ -1002,7 +1006,7 @@ public static class Point3
 
         var min = NInt.Max(minDistance, NInt.Zero);
 
-        if (NInt.CreateSaturating(destination.Length) < ChebyshevCubeCount(maxDistance) - ChebyshevCubeCount(min - NInt.One))
+        if (destination.Length < ChebyshevCubeCount(Point2.CountedDistance(maxDistance)) - ChebyshevCubeCount(Point2.CountedDistance(min) - Int128.One))
             throw new ArgumentException("Destination is too short.", nameof(destination));
 
         var minX = center.X - maxDistance;

@@ -483,4 +483,31 @@ public class Point3CoordinatesTests
         Assert.Equal((short)11_521, Point3.ManhattanBallCount((short)20));
         Assert.Equal((sbyte)63, Point3.ManhattanBallCount((sbyte)3));
     }
+
+    [Fact]
+    public void Counts_BeyondTheRange_Throw()
+    {
+        Assert.Throws<OverflowException>(() => Point3.ManhattanSphereCount(40_000));
+        Assert.Throws<OverflowException>(() => Point3.ManhattanBallCount(2_000));
+        Assert.Throws<OverflowException>(() => Point3.ChebyshevShellCount(10_000));
+        Assert.Throws<OverflowException>(() => Point3.ChebyshevCubeCount(1_000));
+    }
+
+    [Fact]
+    public void Coordinates_IntoBuffer_OfCountBeyondTheirType_AreWritten()
+    {
+        // none of the counts fits into sbyte
+        const sbyte distance = 10;
+        (sbyte X, sbyte Y, sbyte Z) center = (1, 2, 3);
+        var buffer = new (sbyte X, sbyte Y, sbyte Z)[10_000];
+
+        Assert.Equal(402, Point3.CoordinatesAtManhattanDistance(center, distance, buffer));
+        Assert.Equal(1_561, Point3.CoordinatesUpToManhattanDistance(center, distance, buffer));
+        Assert.Equal(1_560, Point3.CoordinatesInManhattanDistanceRange(center, (sbyte)1, distance, buffer));
+        Assert.Equal(2_402, Point3.CoordinatesAtChebyshevDistance(center, distance, buffer));
+        Assert.Equal(9_261, Point3.CoordinatesUpToChebyshevDistance(center, distance, buffer));
+        Assert.Equal(9_260, Point3.CoordinatesInChebyshevDistanceRange(center, (sbyte)1, distance, buffer));
+        Assert.Throws<ArgumentException>(() => Point3.CoordinatesUpToManhattanDistance(center, distance, new (sbyte X, sbyte Y, sbyte Z)[1_560]));
+        Assert.Throws<ArgumentException>(() => Point3.CoordinatesUpToChebyshevDistance((0L, 0L, 0L), long.MaxValue, new (long X, long Y, long Z)[1]));
+    }
 }
