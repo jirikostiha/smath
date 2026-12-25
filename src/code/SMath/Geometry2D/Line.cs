@@ -512,7 +512,10 @@ public static class Line
             public static class Segment
             {
                 /// <summary>Line segment and line segment intersection.</summary>
-                /// <remarks><a href="https://en.wikipedia.org/wiki/Intersection_(geometry)#Two_line_segments">Wikipedia</a></remarks>
+                /// <remarks>
+                /// Of a floating point type only, an integer division would round the parameter of the intersection to an end of the segment.
+                /// <a href="https://en.wikipedia.org/wiki/Intersection_(geometry)#Two_line_segments">Wikipedia</a>
+                /// </remarks>
                 public static class Intersection
                 {
                     public static (N X, N Y)? FromPoints<N>((N X, N Y) s1p1, (N X, N Y) s1p2, (N X, N Y) s2p1, (N X, N Y) s2p2)
