@@ -1,5 +1,4 @@
 ﻿using System.Numerics;
-using System.Runtime.CompilerServices;
 
 namespace SMath.Sequences;
 
@@ -14,13 +13,32 @@ public static class GeometricSequence
 
     /// <summary>Term at the one based position <paramref name="n"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException"> Position is not a positive number. </exception>
+    /// <exception cref="OverflowException"> The term does not fit into the type. </exception>
     public static N Term<N>(N initial, N ratio, int n)
         where N : INumberBase<N>
     {
         if (n <= 0)
             throw new ArgumentOutOfRangeException(nameof(n), "Position has to be a positive number.");
 
-        return initial * Power(ratio, n - 1);
+        // the powers of the ratio may leave the range of the type, the terms do not
+        if (N.IsZero(initial))
+            return initial;
+
+        // Raised by squaring instead of by a repeated multiplication of the previous term, so that a rounding error does
+        // not accumulate along the sequence. Kept over IPowerFunctions to admit integer and decimal number types as well.
+        var term = initial;
+        var power = ratio;
+        for (var exponent = n - 1; exponent > 0;)
+        {
+            if ((exponent & 1) == 1)
+                term = checked(term * power);
+
+            exponent >>= 1;
+            if (exponent > 0)
+                power = checked(power * power);
+        }
+
+        return term;
     }
 
     /// <summary>Enumerate the first <paramref name="count"/> terms.</summary>
@@ -50,29 +68,5 @@ public static class GeometricSequence
             destination[n - 1] = Term(initial, ratio, n);
 
         return count;
-    }
-
-    /// <summary>Raises a number to a non negative integer power.</summary>
-    /// <remarks>
-    /// Evaluated by squaring instead of by a repeated multiplication of the previous term,
-    /// so that a rounding error does not accumulate along the sequence. Kept over
-    /// <see cref="IPowerFunctions{TSelf}"/> to admit integer and decimal number types as well.
-    /// </remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static N Power<N>(N value, int exponent)
-        where N : INumberBase<N>
-    {
-        var product = N.One;
-        while (exponent > 0)
-        {
-            if ((exponent & 1) == 1)
-                product *= value;
-
-            exponent >>= 1;
-            if (exponent > 0)
-                value *= value;
-        }
-
-        return product;
     }
 }

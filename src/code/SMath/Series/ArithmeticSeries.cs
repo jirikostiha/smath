@@ -14,18 +14,21 @@ public static class ArithmeticSeries
 
     /// <summary>Sum of the first <paramref name="n"/> terms of <see cref="ArithmeticSequence"/>.</summary>
     /// <remarks>
-    /// The even one of n and n - 1 is halved before it is multiplied out, so the closed form stays exact for integer
-    /// number types too and only the result itself has to fit into them.
+    /// Evaluated as a multiple of the middle term, or of the middle pair of an even count, so the closed form stays exact
+    /// for integer number types too and only the terms and the result have to fit into them.
     /// </remarks>
+    /// <exception cref="OverflowException"> The sum does not fit into the type. </exception>
     public static N Term<N>(N initial, N difference, int n)
         where N : INumberBase<N>
     {
         if (n <= 0)
             return N.Zero;
 
+        var middle = checked(initial + (N.CreateChecked((n - 1) / 2) * difference));
+
         return int.IsEvenInteger(n)
-            ? N.CreateChecked(n / 2) * (initial + initial + N.CreateChecked(n - 1) * difference)
-            : N.CreateChecked(n) * (initial + N.CreateChecked((n - 1) / 2) * difference);
+            ? checked(N.CreateChecked(n / 2) * (middle + (middle + difference)))
+            : checked(N.CreateChecked(n) * middle);
     }
 
     /// <summary>Enumerate the first <paramref name="count"/> partial sums.</summary>

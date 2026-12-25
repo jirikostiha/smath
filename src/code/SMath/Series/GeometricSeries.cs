@@ -17,10 +17,12 @@ public static class GeometricSeries
     /// Evaluated by doubling the count of summed terms, <c>s(2m) = s(m) * (1 + r^m)</c>. The closed form cancels for a
     /// ratio close to one, and its power overflows an integer number type although the sum still fits.
     /// </remarks>
+    /// <exception cref="OverflowException"> The sum does not fit into the type. </exception>
     public static N Term<N>(N initial, N ratio, int n)
         where N : INumberBase<N>
     {
-        if (n <= 0)
+        // the powers of the ratio may leave the range of the type, the sum of zeros does not
+        if (n <= 0 || N.IsZero(initial))
             return N.Zero;
 
         // sum of the first m powers of the ratio and the m-th power, m being the leading bits of n
@@ -30,16 +32,16 @@ public static class GeometricSeries
         {
             var isOdd = ((n >> bit) & 1) == 1;
 
-            sum *= N.One + power;
+            sum = checked(sum * (N.One + power));
             if (isOdd)
-                sum = (sum * ratio) + N.One;
+                sum = checked((sum * ratio) + N.One);
 
             // the power behind the last step is not needed and could overflow
             if (bit > 0)
-                power *= isOdd ? power * ratio : power;
+                power = checked(power * (isOdd ? power * ratio : power));
         }
 
-        return initial * sum;
+        return checked(initial * sum);
     }
 
     /// <summary>Enumerate the first <paramref name="count"/> partial sums.</summary>

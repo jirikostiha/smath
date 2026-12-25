@@ -60,4 +60,13 @@ public class GeometricSequenceTest
 
         Assert.Throws<ArgumentException>(() => GeometricSequence.Terms(1d, 2d, 3, tooShort));
     }
+
+    [Fact]
+    public void Term_BeyondTheRange_Throws()
+    {
+        // the power alone does not fit, the term does
+        Assert.Equal(int.MinValue, GeometricSequence.Term(-1, 2, 32));
+        Assert.Equal(0, GeometricSequence.Term(0, 2, 100));
+        Assert.Throws<OverflowException>(() => GeometricSequence.Term(1, 2, 32));
+    }
 }

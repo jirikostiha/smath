@@ -95,4 +95,12 @@ public class GeometricSeriesTest
                 GeometricSeries.Term(1, ratio, n));
         }
     }
+
+    [Fact]
+    public void Term_BeyondTheRange_Throws()
+    {
+        Assert.Equal(int.MaxValue, GeometricSeries.Term(1, 2, 31));
+        Assert.Equal(0, GeometricSeries.Term(0, 2, 100));
+        Assert.Throws<OverflowException>(() => GeometricSeries.Term(1, 2, 32));
+    }
 }

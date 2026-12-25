@@ -15,17 +15,20 @@ public static class Combinations
 {
     /// <summary>Counts all non empty combinations (without repetition) of <paramref name="n"/> elements.</summary>
     /// <remarks> Sum of all k-combinations of n, 2^n - 1. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt Count<NInt>(NInt n)
         where NInt : IBinaryInteger<NInt>
     {
         if (n <= NInt.Zero)
             return NInt.Zero;
 
-        // a shift by the full bit width is masked to zero, so the shift is split in two
-        return ((NInt.One << (int.CreateChecked(n) - 1)) << 1) - NInt.One;
+        // 2^n is one over the count and may not fit into the type, so the count is put together from its halves
+        var half = NInt.CreateChecked(2).Pow(n - NInt.One);
+        return checked(half - NInt.One + half);
     }
 
     /// <summary>Counts k-combinations of <paramref name="n"/>.</summary>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt Count<NInt>(NInt n, NInt k)
         where NInt : IBinaryInteger<NInt>
         => n >= k && !NInt.IsNegative(k) && !NInt.IsNegative(n)

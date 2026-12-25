@@ -13,6 +13,7 @@ public static class FibonacciSequence
 
     /// <summary>Fibonacci number at the one based position <paramref name="n"/>, the first one being zero.</summary>
     /// <exception cref="ArgumentOutOfRangeException"> Position is not a positive number. </exception>
+    /// <exception cref="OverflowException"> The term does not fit into the type. </exception>
     public static N Term<N>(int n)
         where N : INumberBase<N>
     {
@@ -25,7 +26,7 @@ public static class FibonacciSequence
         var previous = N.Zero;
         var current = N.One;
         for (int i = 2; i < n; i++)
-            (previous, current) = (current, previous + current);
+            (previous, current) = (current, checked(previous + current));
 
         return current;
     }
@@ -41,7 +42,7 @@ public static class FibonacciSequence
             yield return previous;
 
             // the term after the last one is not needed and could overflow
-            (previous, current) = (current, n < count - 1 ? previous + current : current);
+            (previous, current) = (current, n < count - 1 ? checked(previous + current) : current);
         }
     }
 
@@ -68,7 +69,7 @@ public static class FibonacciSequence
             destination[n - 1] = previous;
 
             // the term after the last one is not needed and could overflow
-            (previous, current) = (current, n < count - 1 ? previous + current : current);
+            (previous, current) = (current, n < count - 1 ? checked(previous + current) : current);
         }
 
         return count;

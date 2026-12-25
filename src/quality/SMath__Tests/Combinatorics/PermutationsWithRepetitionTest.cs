@@ -94,4 +94,10 @@ public class PermutationsWithRepetitionTest
         Assert.Equal(PermutationsWithRepetition.Count(n, k), tuples.Length);
         Assert.All(tuples, Assert.Empty);
     }
+
+    [Fact]
+    public void Count_BeyondTheRange_Throws()
+    {
+        Assert.Throws<OverflowException>(() => PermutationsWithRepetition.Count(10, 10));
+    }
 }

@@ -44,6 +44,7 @@ public static class PascalsTriangle
     /// <param name="destination"> Buffer to write the row into. </param>
     /// <returns> Count of written numbers. </returns>
     /// <exception cref="ArgumentException"> Destination is too short. </exception>
+    /// <exception cref="OverflowException"> A number of the row does not fit into the type. </exception>
     public static int Row<NInt>(int rowNumber, NInt baseNumber, Span<NInt> destination)
         where NInt : IBinaryInteger<NInt>
     {
@@ -66,7 +67,7 @@ public static class PascalsTriangle
 
             var common = previous.GreatestCommonDivisor(divisor);
 
-            destination[index + 1] = previous / common * (factor / (divisor / common));
+            destination[index + 1] = checked(previous / common * (factor / (divisor / common)));
         }
 
         return length;

@@ -10,6 +10,7 @@ public static class GeneralisedFibonacciSequence
 
     /// <summary>Term at the one based position <paramref name="n"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException"> Position is not a positive number. </exception>
+    /// <exception cref="OverflowException"> The term does not fit into the type. </exception>
     public static N Term<N>(N first, N second, int n)
         where N : INumberBase<N>
     {
@@ -22,7 +23,7 @@ public static class GeneralisedFibonacciSequence
         var previous = first;
         var current = second;
         for (int i = 2; i < n; i++)
-            (previous, current) = (current, previous + current);
+            (previous, current) = (current, checked(previous + current));
 
         return current;
     }
@@ -38,7 +39,7 @@ public static class GeneralisedFibonacciSequence
             yield return previous;
 
             // the term after the last one is not needed and could overflow
-            (previous, current) = (current, n < count - 1 ? previous + current : current);
+            (previous, current) = (current, n < count - 1 ? checked(previous + current) : current);
         }
     }
 
@@ -64,7 +65,7 @@ public static class GeneralisedFibonacciSequence
             destination[n - 1] = previous;
 
             // the term after the last one is not needed and could overflow
-            (previous, current) = (current, n < count - 1 ? previous + current : current);
+            (previous, current) = (current, n < count - 1 ? checked(previous + current) : current);
         }
 
         return count;

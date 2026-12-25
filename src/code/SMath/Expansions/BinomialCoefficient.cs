@@ -20,6 +20,7 @@ public static class BinomialCoefficient
     /// into the number type. The factorial form overflows a 64 bit integer already for n = 21
     /// and the plain multiplicative one overflows for a result over MaxValue / k.
     /// </remarks>
+    /// <exception cref="OverflowException"> The coefficient does not fit into the type. </exception>
     public static NInt Eval<NInt>(NInt n, NInt k)
         where NInt : IBinaryInteger<NInt>
     {
@@ -42,7 +43,7 @@ public static class BinomialCoefficient
             coefficient /= common;
             divisor /= common;
 
-            coefficient *= factor / divisor;
+            coefficient = checked(coefficient * (factor / divisor));
         }
 
         return coefficient;

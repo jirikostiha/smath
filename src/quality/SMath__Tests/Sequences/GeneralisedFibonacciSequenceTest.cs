@@ -63,4 +63,12 @@ public class GeneralisedFibonacciSequenceTest
         Assert.Equal(expected, GeneralisedFibonacciSequence.Terms(1m, decimal.MaxValue, 2));
         Assert.Equal(expected, buffer);
     }
+
+    [Fact]
+    public void TermBeyondTheRange_Throws()
+    {
+        Assert.Throws<OverflowException>(() => GeneralisedFibonacciSequence.Term(0, 1, 48));
+        Assert.Throws<OverflowException>(() => GeneralisedFibonacciSequence.Terms(0, 1, 48).Last());
+        Assert.Throws<OverflowException>(() => GeneralisedFibonacciSequence.Terms(0, 1, 48, new int[48]));
+    }
 }

@@ -11,6 +11,7 @@ public static class PermutationsWithRepetition
 {
     /// <summary>Counts k-tuples drawn with repetition from <paramref name="n"/> elements.</summary>
     /// <remarks> n^k. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt Count<NInt>(NInt n, NInt k)
         where NInt : IBinaryInteger<NInt>
         => !NInt.IsNegative(n) && !NInt.IsNegative(k) && (n > NInt.Zero || k == NInt.Zero)

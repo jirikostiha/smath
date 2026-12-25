@@ -94,4 +94,11 @@ public class CombinationsWithRepetitionTest
         Assert.Equal(CombinationsWithRepetition.Count(n, k), tuples.Length);
         Assert.All(tuples, Assert.Empty);
     }
+
+    [Fact]
+    public void Count_BeyondTheRange_Throws()
+    {
+        Assert.Throws<OverflowException>(() => CombinationsWithRepetition.Count(40, 20));
+        Assert.Equal(int.MaxValue, CombinationsWithRepetition.Count(int.MaxValue, 1));
+    }
 }

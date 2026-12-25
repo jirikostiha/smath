@@ -167,4 +167,11 @@ public class BinaryIntegerExtensionTests
         Assert.Equal(8L, long.MinValue.GreatestCommonDivisor(8L));
         Assert.Equal(8L, 8L.GreatestCommonDivisor(long.MinValue));
     }
+
+    [Fact]
+    public void Pow_BeyondTheRange_Throws()
+    {
+        Assert.Equal(int.MinValue, (-2).Pow(31));
+        Assert.Throws<OverflowException>(() => 2.Pow(31));
+    }
 }

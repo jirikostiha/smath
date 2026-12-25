@@ -63,6 +63,7 @@ public static class BinaryIntegerExtension
     /// <a href="https://en.wikipedia.org/wiki/Exponentiation_by_squaring">Wikipedia</a>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException"> Exponent is negative. </exception>
+    /// <exception cref="OverflowException"> The power does not fit into the type. </exception>
     public static N Pow<N>(this N number, N exp)
         where N : IBinaryInteger<N>
     {
@@ -74,11 +75,11 @@ public static class BinaryIntegerExtension
         while (exp > N.Zero)
         {
             if (N.IsOddInteger(exp))
-                product *= factor;
+                product = checked(product * factor);
 
             exp >>= 1;
             if (exp > N.Zero)
-                factor *= factor;
+                factor = checked(factor * factor);
         }
 
         return product;

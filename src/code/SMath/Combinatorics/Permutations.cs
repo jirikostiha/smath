@@ -38,6 +38,7 @@ public static class Permutations
     /// Falling factorial of n and k.
     /// <a href="https://en.wikipedia.org/wiki/Permutation#k-permutations_of_n">Wikipedia</a>
     /// </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt Count<NInt>(NInt n, NInt k)
         where NInt : IBinaryInteger<NInt>
         => n >= k && !NInt.IsNegative(k) && !NInt.IsNegative(n)

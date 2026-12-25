@@ -15,10 +15,11 @@ public static class CombinationsWithRepetition
 {
     /// <summary>Counts k-multisets drawn from <paramref name="n"/> elements.</summary>
     /// <remarks> C(n + k - 1, k). </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt Count<NInt>(NInt n, NInt k)
         where NInt : IBinaryInteger<NInt>
         => !NInt.IsNegative(n) && !NInt.IsNegative(k) && (n > NInt.Zero || k == NInt.Zero)
-            ? (k == NInt.Zero ? NInt.One : BinomialCoefficient.Eval(n + k - NInt.One, k))
+            ? (k == NInt.Zero ? NInt.One : BinomialCoefficient.Eval(checked(n - NInt.One + k), k))
             : NInt.Zero;
 
     /// <summary>

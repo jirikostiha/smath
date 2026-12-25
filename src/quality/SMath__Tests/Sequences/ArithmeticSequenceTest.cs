@@ -57,4 +57,12 @@ public class ArithmeticSequenceTest
 
         Assert.Throws<ArgumentException>(() => ArithmeticSequence.Terms(0d, 1d, 3, tooShort));
     }
+
+    [Fact]
+    public void Term_BeyondTheRange_Throws()
+    {
+        // the offset from the initial term does not fit, the term does
+        Assert.Equal(1_000_000_000, ArithmeticSequence.Term(-2_000_000_000, 1_000_000_000, 4));
+        Assert.Throws<OverflowException>(() => ArithmeticSequence.Term(int.MaxValue, 1, 2));
+    }
 }

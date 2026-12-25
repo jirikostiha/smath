@@ -163,4 +163,12 @@ public class CombinationsTest
         Assert.Equal(Combinations.Count(n, k), tuples.Length);
         Assert.All(tuples, Assert.Empty);
     }
+
+    [Fact]
+    public void Count_BeyondTheRange_Throws()
+    {
+        Assert.Throws<OverflowException>(() => Combinations.Count(32));
+        Assert.Throws<OverflowException>(() => Combinations.Count(40, 20));
+        Assert.Equal(137_846_528_820L, Combinations.Count(40L, 20L));
+    }
 }

@@ -81,4 +81,10 @@ public class PascalsTriangleTest
     {
         Assert.Empty(PascalsTriangle.Rows<int>(0));
     }
+
+    [Fact]
+    public void Row_BeyondTheRange_Throws()
+    {
+        Assert.Throws<OverflowException>(() => PascalsTriangle.Row<int>(40));
+    }
 }

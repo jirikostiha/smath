@@ -64,4 +64,12 @@ public class ArithmeticSeriesTest
     [InlineData(65535, 2147450880)]
     public void Term_NumeratorBeyondTheRange_DoesNotOverflow(int n, int expected)
         => Assert.Equal(expected, ArithmeticSeries.Term(1, 1, n));
+
+    [Fact]
+    public void Term_BeyondTheRange_Throws()
+    {
+        // twice the initial term does not fit, the sum does
+        Assert.Equal(int.MaxValue, ArithmeticSeries.Term(int.MaxValue, -int.MaxValue, 2));
+        Assert.Throws<OverflowException>(() => ArithmeticSeries.Term(1, 1, 100_000));
+    }
 }

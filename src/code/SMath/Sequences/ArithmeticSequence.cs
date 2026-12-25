@@ -13,13 +13,20 @@ public static class ArithmeticSequence
 
     /// <summary>Term at the one based position <paramref name="n"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException"> Position is not a positive number. </exception>
+    /// <exception cref="OverflowException"> The term does not fit into the type. </exception>
     public static N Term<N>(N initial, N difference, int n)
         where N : INumberBase<N>
     {
         if (n <= 0)
             throw new ArgumentOutOfRangeException(nameof(n), "Position has to be a positive number.");
 
-        return initial + N.CreateChecked(n - 1) * difference;
+        if (!N.IsInteger(initial) || !N.IsInteger(difference))
+            return initial + (N.CreateChecked(n - 1) * difference);
+
+        // the offset from a negative term to a positive one may not fit into the type, a half of it does
+        var half = checked(N.CreateChecked((n - 1) / 2) * difference);
+        var term = checked(initial + half + half);
+        return int.IsEvenInteger(n) ? checked(term + difference) : term;
     }
 
     /// <summary>Enumerate the first <paramref name="count"/> terms.</summary>

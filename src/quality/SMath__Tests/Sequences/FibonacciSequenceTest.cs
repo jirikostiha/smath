@@ -69,4 +69,13 @@ public class FibonacciSequenceTest
         FibonacciSequence.Terms<decimal>(140, buffer);
         Assert.Equal(last, buffer[^1]);
     }
+
+    [Fact]
+    public void TermBeyondTheRange_Throws()
+    {
+        Assert.Equal(1_836_311_903, FibonacciSequence.Term<int>(47));
+        Assert.Throws<OverflowException>(() => FibonacciSequence.Term<int>(48));
+        Assert.Throws<OverflowException>(() => FibonacciSequence.Terms<int>(48).Last());
+        Assert.Throws<OverflowException>(() => FibonacciSequence.Terms<int>(48, new int[48]));
+    }
 }
