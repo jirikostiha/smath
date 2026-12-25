@@ -151,7 +151,7 @@ public static class Point3
     /// <remarks><a href="https://en.wikipedia.org/wiki/Taxicab_geometry">Wikipedia</a></remarks>
     public static IEnumerable<(NInt X, NInt Y, NInt Z)> CoordinatesAtManhattanDistance<NInt>(
         (NInt X, NInt Y, NInt Z) center, NInt distance)
-        where NInt : IBinaryInteger<NInt>
+        where NInt : IBinaryInteger<NInt>, ISignedNumber<NInt>
     {
         if (distance < NInt.Zero)
             yield break;
@@ -178,7 +178,7 @@ public static class Point3
     public static IEnumerable<(NInt X, NInt Y, NInt Z)> CoordinatesAtManhattanDistance<NInt>(
         (NInt X, NInt Y, NInt Z) center, NInt distance,
         (NInt X, NInt Y, NInt Z) bottomLimit, (NInt X, NInt Y, NInt Z) topLimit)
-        where NInt : IBinaryInteger<NInt>
+        where NInt : IBinaryInteger<NInt>, ISignedNumber<NInt>
     {
         if (distance < NInt.Zero)
             yield break;
@@ -211,7 +211,7 @@ public static class Point3
     /// <remarks><a href="https://en.wikipedia.org/wiki/Taxicab_geometry">Wikipedia</a></remarks>
     public static IEnumerable<(NInt X, NInt Y, NInt Z)> CoordinatesUpToManhattanDistance<NInt>(
         (NInt X, NInt Y, NInt Z) center, NInt distance)
-        where NInt : IBinaryInteger<NInt>
+        where NInt : IBinaryInteger<NInt>, ISignedNumber<NInt>
     {
         if (distance < NInt.Zero)
             yield break;
@@ -243,7 +243,7 @@ public static class Point3
     public static IEnumerable<(NInt X, NInt Y, NInt Z)> CoordinatesUpToManhattanDistance<NInt>(
         (NInt X, NInt Y, NInt Z) center, NInt distance,
         (NInt X, NInt Y, NInt Z) bottomLimit, (NInt X, NInt Y, NInt Z) topLimit)
-        where NInt : IBinaryInteger<NInt>
+        where NInt : IBinaryInteger<NInt>, ISignedNumber<NInt>
     {
         if (distance < NInt.Zero)
             yield break;
@@ -273,7 +273,7 @@ public static class Point3
     /// <remarks><a href="https://en.wikipedia.org/wiki/Taxicab_geometry">Wikipedia</a></remarks>
     public static IEnumerable<(NInt X, NInt Y, NInt Z)> CoordinatesInManhattanDistanceRange<NInt>(
         (NInt X, NInt Y, NInt Z) center, NInt minDistance, NInt maxDistance)
-        where NInt : IBinaryInteger<NInt>
+        where NInt : IBinaryInteger<NInt>, ISignedNumber<NInt>
     {
         if (maxDistance < NInt.Zero || maxDistance < minDistance)
             yield break;
@@ -325,7 +325,7 @@ public static class Point3
     public static IEnumerable<(NInt X, NInt Y, NInt Z)> CoordinatesInManhattanDistanceRange<NInt>(
         (NInt X, NInt Y, NInt Z) center, NInt minDistance, NInt maxDistance,
         (NInt X, NInt Y, NInt Z) bottomLimit, (NInt X, NInt Y, NInt Z) topLimit)
-        where NInt : IBinaryInteger<NInt>
+        where NInt : IBinaryInteger<NInt>, ISignedNumber<NInt>
     {
         if (maxDistance < NInt.Zero || maxDistance < minDistance)
             yield break;
@@ -727,7 +727,7 @@ public static class Point3
     /// <exception cref="ArgumentException"> Destination is too short. </exception>
     public static int CoordinatesAtManhattanDistance<NInt>((NInt X, NInt Y, NInt Z) center, NInt distance,
         Span<(NInt X, NInt Y, NInt Z)> destination)
-        where NInt : IBinaryInteger<NInt>
+        where NInt : IBinaryInteger<NInt>, ISignedNumber<NInt>
     {
         if (distance < NInt.Zero)
             return 0;
@@ -765,7 +765,7 @@ public static class Point3
     /// <exception cref="ArgumentException"> Destination is too short. </exception>
     public static int CoordinatesUpToManhattanDistance<NInt>((NInt X, NInt Y, NInt Z) center, NInt distance,
         Span<(NInt X, NInt Y, NInt Z)> destination)
-        where NInt : IBinaryInteger<NInt>
+        where NInt : IBinaryInteger<NInt>, ISignedNumber<NInt>
     {
         if (distance < NInt.Zero)
             return 0;
@@ -800,7 +800,7 @@ public static class Point3
     public static int CoordinatesUpToManhattanDistance<NInt>((NInt X, NInt Y, NInt Z) center, NInt distance,
         (NInt X, NInt Y, NInt Z) bottomLimit, (NInt X, NInt Y, NInt Z) topLimit,
         Span<(NInt X, NInt Y, NInt Z)> destination)
-        where NInt : IBinaryInteger<NInt>
+        where NInt : IBinaryInteger<NInt>, ISignedNumber<NInt>
     {
         if (distance < NInt.Zero)
             return 0;
@@ -842,7 +842,7 @@ public static class Point3
     /// <exception cref="ArgumentException"> Destination is too short. </exception>
     public static int CoordinatesInManhattanDistanceRange<NInt>((NInt X, NInt Y, NInt Z) center,
         NInt minDistance, NInt maxDistance, Span<(NInt X, NInt Y, NInt Z)> destination)
-        where NInt : IBinaryInteger<NInt>
+        where NInt : IBinaryInteger<NInt>, ISignedNumber<NInt>
     {
         if (maxDistance < NInt.Zero || maxDistance < minDistance)
             return 0;
