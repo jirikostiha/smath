@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798113747739,
+  "lastUpdate": 1798210147670,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1602,6 +1602,54 @@ window.BENCHMARK_DATA = {
             "value": 239529.47159830728,
             "unit": "ns",
             "range": "± 887.4430389084623"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "51ec8a9c459b719e3f797dbe86a853ee2e92eded",
+          "message": "chore(script): Bump-Version - bump a two-part version\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-25T13:54:27+01:00",
+          "tree_id": "0a6aa81be675ee19555e65713076dbc2d80d2a73",
+          "url": "https://github.com/jirikostiha/smath/commit/51ec8a9c459b719e3f797dbe86a853ee2e92eded"
+        },
+        "date": 1798210147300,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Enumerable",
+            "value": 1207.4822168986002,
+            "unit": "ns",
+            "range": "± 8.12305740642224"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Span",
+            "value": 1151.4849404786762,
+            "unit": "ns",
+            "range": "± 24.256711808796766"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_Intersection",
+            "value": 5179.65238734654,
+            "unit": "ns",
+            "range": "± 27.762996576970117"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_FromAngle",
+            "value": 181331.9175455729,
+            "unit": "ns",
+            "range": "± 989.8266869269207"
           }
         ]
       }
