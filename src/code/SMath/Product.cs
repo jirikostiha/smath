@@ -9,12 +9,13 @@ namespace SMath;
 /// </remarks>
 public static class Product
 {
+    /// <exception cref="OverflowException"> An integer product does not fit into the type. </exception>
     public static N Eval<N>(IEnumerable<N> factors)
         where N : INumberBase<N>
     {
         N product = N.One;
         foreach (var number in factors)
-            product *= number;
+            product = checked(product * number);
 
         return product;
     }
@@ -27,8 +28,8 @@ public static class Product
         count = NInt.Zero;
         foreach (var number in factors)
         {
-            product *= number;
-            count++;
+            product = checked(product * number);
+            checked { count++; }
         }
 
         return product;
@@ -39,7 +40,7 @@ public static class Product
     {
         N product = N.One;
         foreach (var number in factors)
-            product *= number;
+            product = checked(product * number);
 
         return product;
     }
@@ -51,7 +52,7 @@ public static class Product
         N product = N.One;
         count = NInt.CreateChecked(factors.Length);
         foreach (var number in factors)
-            product *= number;
+            product = checked(product * number);
 
         return product;
     }

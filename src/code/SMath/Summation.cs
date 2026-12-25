@@ -7,12 +7,13 @@ namespace SMath;
 /// <remarks><a href="https://en.wikipedia.org/wiki/Summation">Wikipedia</a></remarks>
 public static class Summation
 {
+    /// <exception cref="OverflowException"> An integer sum does not fit into the type. </exception>
     public static N Eval<N>(IEnumerable<N> summands)
          where N : INumberBase<N>
     {
         var sum = N.Zero;
         foreach (var summand in summands)
-            sum += summand;
+            sum = checked(sum + summand);
 
         return sum;
     }
@@ -25,8 +26,8 @@ public static class Summation
         count = NInt.Zero;
         foreach (var summand in summands)
         {
-            sum += summand;
-            count++;
+            sum = checked(sum + summand);
+            checked { count++; }
         }
 
         return sum;
@@ -38,7 +39,7 @@ public static class Summation
     {
         var sum = N.Zero;
         for (int i = 0; i < summands.Length; i++)
-            sum += summands[i];
+            sum = checked(sum + summands[i]);
 
         return sum;
     }
@@ -51,7 +52,7 @@ public static class Summation
         count = NInt.CreateChecked(summands.Length);
         var sum = N.Zero;
         for (int i = 0; i < summands.Length; i++)
-            sum += summands[i];
+            sum = checked(sum + summands[i]);
 
         return sum;
     }
