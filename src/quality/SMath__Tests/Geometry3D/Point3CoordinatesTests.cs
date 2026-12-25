@@ -48,13 +48,23 @@ public class Point3CoordinatesTests
             Sorted(coords));
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
-    public void CoordinatesAtManhattanDistance_OfNonPositiveDistance_IsEmpty(int distance)
+    [Fact]
+    public void CoordinatesAtManhattanDistance_OfNegativeDistance_IsEmpty()
     {
-        Assert.Empty(Point3.CoordinatesAtManhattanDistance(s_center, distance));
-        Assert.Empty(Point3.CoordinatesAtManhattanDistance(s_center, distance, (-5, -5, -5), (5, 5, 5)));
+        Assert.Empty(Point3.CoordinatesAtManhattanDistance(s_center, -1));
+        Assert.Empty(Point3.CoordinatesAtManhattanDistance(s_center, -1, (-5, -5, -5), (5, 5, 5)));
+    }
+
+    [Fact]
+    public void CoordinatesAtManhattanDistance_OfZeroDistance_IsTheCenter()
+    {
+        var buffer = new (int X, int Y, int Z)[1];
+
+        Assert.Equal([s_center], Point3.CoordinatesAtManhattanDistance(s_center, 0));
+        Assert.Equal([s_center], Point3.CoordinatesAtManhattanDistance(s_center, 0, (-5, -5, -5), (5, 5, 5)));
+        Assert.Empty(Point3.CoordinatesAtManhattanDistance(s_center, 0, (2, 2, 2), (5, 5, 5)));
+        Assert.Equal(1, Point3.CoordinatesAtManhattanDistance(s_center, 0, buffer));
+        Assert.Equal([s_center], buffer);
     }
 
     [Fact]
@@ -171,13 +181,23 @@ public class Point3CoordinatesTests
             Sorted(coords));
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
-    public void CoordinatesAtChebyshevDistance_OfNonPositiveDistance_IsEmpty(int distance)
+    [Fact]
+    public void CoordinatesAtChebyshevDistance_OfNegativeDistance_IsEmpty()
     {
-        Assert.Empty(Point3.CoordinatesAtChebyshevDistance(s_center, distance));
-        Assert.Empty(Point3.CoordinatesAtChebyshevDistance(s_center, distance, (-5, -5, -5), (5, 5, 5)));
+        Assert.Empty(Point3.CoordinatesAtChebyshevDistance(s_center, -1));
+        Assert.Empty(Point3.CoordinatesAtChebyshevDistance(s_center, -1, (-5, -5, -5), (5, 5, 5)));
+    }
+
+    [Fact]
+    public void CoordinatesAtChebyshevDistance_OfZeroDistance_IsTheCenter()
+    {
+        var buffer = new (int X, int Y, int Z)[1];
+
+        Assert.Equal([s_center], Point3.CoordinatesAtChebyshevDistance(s_center, 0));
+        Assert.Equal([s_center], Point3.CoordinatesAtChebyshevDistance(s_center, 0, (-5, -5, -5), (5, 5, 5)));
+        Assert.Empty(Point3.CoordinatesAtChebyshevDistance(s_center, 0, (2, 2, 2), (5, 5, 5)));
+        Assert.Equal(1, Point3.CoordinatesAtChebyshevDistance(s_center, 0, buffer));
+        Assert.Equal([s_center], buffer);
     }
 
     [Fact]
@@ -445,11 +465,11 @@ public class Point3CoordinatesTests
     }
 
     [Fact]
-    public void Coordinates_IntoBuffer_OfNonPositiveDistance_WritesNothing()
+    public void Coordinates_IntoBuffer_OfNegativeDistance_WritesNothing()
     {
         var buffer = new (int X, int Y, int Z)[1];
 
-        Assert.Equal(0, Point3.CoordinatesAtManhattanDistance(s_center, 0, buffer));
+        Assert.Equal(0, Point3.CoordinatesAtManhattanDistance(s_center, -1, buffer));
         Assert.Equal(0, Point3.CoordinatesUpToManhattanDistance(s_center, -1, buffer));
         Assert.Equal(0, Point3.CoordinatesUpToManhattanDistance(s_center, -1, (0, 0, 0), (5, 5, 5), buffer));
         Assert.Equal(0, Point3.CoordinatesInManhattanDistanceRange(s_center, 3, 2, buffer));

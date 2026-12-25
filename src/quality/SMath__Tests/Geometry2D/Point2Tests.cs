@@ -245,6 +245,21 @@ public class Point2Tests
     }
 
     [Fact]
+    public void CoordinatesAtZeroDistance_AreTheCenter()
+    {
+        var center = (1, 2);
+        var buffer = new (int X, int Y)[1];
+
+        Assert.Equal([center], Point2.CoordinatesAtManhattanDistance(center, 0));
+        Assert.Equal([center], Point2.CoordinatesAtChebyshevDistance(center, 0));
+        Assert.Equal([center], Point2.CoordinatesAtChebyshevDistance(center, 0, (0, 0), (5, 5)));
+        Assert.Empty(Point2.CoordinatesAtChebyshevDistance(center, 0, (2, 2), (5, 5)));
+        Assert.Equal(1, Point2.CoordinatesAtManhattanDistance(center, 0, buffer));
+        Assert.Equal(1, Point2.CoordinatesAtChebyshevDistance(center, 0, buffer));
+        Assert.Equal([center], buffer);
+    }
+
+    [Fact]
     public void Distances_OfUnsignedNumbers_DoNotWrap()
     {
         Assert.Equal(5u, Point2.ManhattanDistance((1u, 5u), (3u, 2u)));

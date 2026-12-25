@@ -153,7 +153,7 @@ public static class Point3
         (NInt X, NInt Y, NInt Z) center, NInt distance)
         where NInt : IBinaryInteger<NInt>
     {
-        if (distance < NInt.One)
+        if (distance < NInt.Zero)
             yield break;
 
         for (var dz = -distance; dz <= distance; dz++)
@@ -180,7 +180,7 @@ public static class Point3
         (NInt X, NInt Y, NInt Z) bottomLimit, (NInt X, NInt Y, NInt Z) topLimit)
         where NInt : IBinaryInteger<NInt>
     {
-        if (distance < NInt.One)
+        if (distance < NInt.Zero)
             yield break;
 
         // the limits clamp the traversed range, so no coordinate outside of them is ever visited
@@ -377,8 +377,15 @@ public static class Point3
         (NInt X, NInt Y, NInt Z) center, NInt distance)
         where NInt : IBinaryInteger<NInt>
     {
-        if (distance < NInt.One)
+        if (distance < NInt.Zero)
             yield break;
+
+        // the edges of a single coordinate would yield it more than once
+        if (distance == NInt.Zero)
+        {
+            yield return center;
+            yield break;
+        }
 
         var minX = center.X - distance;
         var maxX = center.X + distance;
@@ -425,8 +432,19 @@ public static class Point3
         (NInt X, NInt Y, NInt Z) bottomLimit, (NInt X, NInt Y, NInt Z) topLimit)
         where NInt : IBinaryInteger<NInt>
     {
-        if (distance < NInt.One)
+        if (distance < NInt.Zero)
             yield break;
+
+        // the edges of a single coordinate would yield it more than once
+        if (distance == NInt.Zero)
+        {
+            if (center.X >= bottomLimit.X && center.X <= topLimit.X
+                && center.Y >= bottomLimit.Y && center.Y <= topLimit.Y
+                && center.Z >= bottomLimit.Z && center.Z <= topLimit.Z)
+                yield return center;
+
+            yield break;
+        }
 
         var minX = center.X - distance;
         var maxX = center.X + distance;
@@ -711,7 +729,7 @@ public static class Point3
         Span<(NInt X, NInt Y, NInt Z)> destination)
         where NInt : IBinaryInteger<NInt>
     {
-        if (distance < NInt.One)
+        if (distance < NInt.Zero)
             return 0;
 
         // the count is known up front, so the capacity is checked once instead of on every write
@@ -914,11 +932,18 @@ public static class Point3
         Span<(NInt X, NInt Y, NInt Z)> destination)
         where NInt : IBinaryInteger<NInt>
     {
-        if (distance < NInt.One)
+        if (distance < NInt.Zero)
             return 0;
 
         if (NInt.CreateSaturating(destination.Length) < ChebyshevShellCount(distance))
             throw new ArgumentException("Destination is too short.", nameof(destination));
+
+        // the edges of a single coordinate would write it more than once
+        if (distance == NInt.Zero)
+        {
+            destination[0] = center;
+            return 1;
+        }
 
         var minX = center.X - distance;
         var maxX = center.X + distance;
