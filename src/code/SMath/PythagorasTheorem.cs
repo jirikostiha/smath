@@ -7,6 +7,10 @@ namespace SMath;
 /// Pythagoras Theorem
 /// <a href="https://en.wikipedia.org/wiki/Pythagorean_theorem">Wikipedia</a>
 /// </summary>
+/// <remarks>
+/// The legs are squared without scaling, which is fast but leaves the range of a <see langword="float"/> for legs beyond about 1e19.
+/// Use <c>N.Hypot</c> where such legs may come.
+/// </remarks>
 public static class PT
 {
     /// <summary> Calculate length of hypotenuse of a right-angled triangle. </summary>
