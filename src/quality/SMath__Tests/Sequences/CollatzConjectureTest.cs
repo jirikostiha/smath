@@ -58,4 +58,12 @@ public class CollatzConjectureTest
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => CollatzConjecture.StoppingTime(initial));
     }
+
+    [Fact]
+    public void Terms_BeyondTheRange_Throw()
+    {
+        Assert.Throws<OverflowException>(() => CollatzConjecture.NextTerm(int.MaxValue));
+        Assert.Throws<OverflowException>(() => CollatzConjecture.StoppingTime(113383));
+        Assert.Equal(247, CollatzConjecture.StoppingTime(113383L));
+    }
 }

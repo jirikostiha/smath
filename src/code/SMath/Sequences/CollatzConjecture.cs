@@ -13,11 +13,12 @@ public static class CollatzConjecture
     public static string PlainTextFormula => "a(n+1) = a(n) / 2 for even a(n), 3 * a(n) + 1 for odd a(n)";
 
     /// <summary>Term following <paramref name="value"/>, a half of an even value, 3 * value + 1 of an odd one.</summary>
+    /// <exception cref="OverflowException"> The term does not fit into the type. </exception>
     public static N NextTerm<N>(N value)
         where N : IBinaryInteger<N>
         => N.IsEvenInteger(value)
             ? value / N.CreateChecked(2)
-            : N.CreateChecked(3) * value + N.One;
+            : checked(N.CreateChecked(3) * value + N.One);
 
     /// <summary>
     /// Enumerate <paramref name="count"/> terms following <paramref name="initial"/>.
@@ -67,6 +68,7 @@ public static class CollatzConjecture
     /// <a href="https://en.wikipedia.org/wiki/Collatz_conjecture#Statement_of_the_problem">Wikipedia</a>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException"> Initial value is not a positive number. </exception>
+    /// <exception cref="OverflowException"> A term does not fit into the type. </exception>
     public static int StoppingTime<N>(N initial)
         where N : IBinaryInteger<N>
     {
