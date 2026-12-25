@@ -36,6 +36,125 @@ public static class Interpolation
             => Eval(toStart, toEnd, Parameter(fromStart, fromEnd, value));
     }
 
+    /// <summary>
+    /// Monotone cubic interpolation through given points: between two points it rises or falls only as far as they do, and
+    /// its slope is continuous. Piecewise cubic Hermite interpolation with slopes that meet the condition of Fritsch and Carlson.
+    /// </summary>
+    /// <remarks><a href="https://en.wikipedia.org/wiki/Monotone_cubic_interpolation">Wikipedia</a></remarks>
+    public static class MonotoneCubic
+    {
+        /// <summary>Slopes of the curve at its points, the input of <see cref="Eval{N}"/>.</summary>
+        /// <param name="x"> Increasing abscissas of the points, at least two. </param>
+        /// <param name="y"> Ordinates of the points, one for each abscissa. </param>
+        /// <param name="slopes"> Receives the slope at each point. </param>
+        /// <exception cref="ArgumentException"> There are fewer than two points, the counts differ or <paramref name="slopes"/> is too short. </exception>
+        /// <exception cref="ArgumentOutOfRangeException"> The abscissas do not increase. </exception>
+        public static void Slopes<N>(ReadOnlySpan<N> x, ReadOnlySpan<N> y, Span<N> slopes)
+            where N : IFloatingPoint<N>
+        {
+            ThrowIfNotPoints(x, y);
+            if (slopes.Length < x.Length)
+                throw new ArgumentException("Destination is too short.", nameof(slopes));
+
+            for (var i = 1; i < x.Length; i++)
+                ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(x[i], x[i - 1], nameof(x));
+
+            var last = x.Length - 1;
+            if (last == 1)
+            {
+                slopes[0] = slopes[1] = Secant(x, y, 0);
+                return;
+            }
+
+            var two = N.CreateChecked(2);
+            for (var i = 1; i < last; i++)
+            {
+                var width = x[i] - x[i - 1];
+                var nextWidth = x[i + 1] - x[i];
+                var secant = Secant(x, y, i - 1);
+                var nextSecant = Secant(x, y, i);
+
+                // a turning point gets a flat tangent, which is what keeps the curve from overshooting
+                if (secant * nextSecant <= N.Zero)
+                {
+                    slopes[i] = N.Zero;
+                }
+                else
+                {
+                    var weight = (two * nextWidth) + width;
+                    var nextWeight = nextWidth + (two * width);
+                    slopes[i] = (weight + nextWeight) / ((weight / secant) + (nextWeight / nextSecant));
+                }
+            }
+
+            slopes[0] = EndSlope(x[1] - x[0], x[2] - x[1], Secant(x, y, 0), Secant(x, y, 1));
+            slopes[last] = EndSlope(x[last] - x[last - 1], x[last - 1] - x[last - 2], Secant(x, y, last - 1), Secant(x, y, last - 2));
+        }
+
+        /// <summary>Ordinate of the curve. Outside the points it continues as a straight line with the slope of the nearest end.</summary>
+        /// <param name="value"> Abscissa to evaluate the curve at. </param>
+        /// <param name="x"> Increasing abscissas of the points, at least two. </param>
+        /// <param name="y"> Ordinates of the points, one for each abscissa. </param>
+        /// <param name="slopes"> Slopes at the points from <see cref="Slopes{N}"/>. </param>
+        /// <exception cref="ArgumentException"> There are fewer than two points or the counts differ. </exception>
+        public static N Eval<N>(N value, ReadOnlySpan<N> x, ReadOnlySpan<N> y, ReadOnlySpan<N> slopes)
+            where N : IFloatingPoint<N>
+        {
+            ThrowIfNotPoints(x, y);
+            if (slopes.Length != x.Length)
+                throw new ArgumentException("Abscissas and slopes must have the same count.", nameof(slopes));
+
+            // the search has no place for NaN, the straight line carries it to the result
+            if (value <= x[0] || N.IsNaN(value))
+                return y[0] + (slopes[0] * (value - x[0]));
+            if (value >= x[^1])
+                return y[^1] + (slopes[^1] * (value - x[^1]));
+
+            var i = x.BinarySearch<N, N>(value);
+            if (i < 0)
+                i = ~i - 1;
+
+            var two = N.CreateChecked(2);
+            var three = N.CreateChecked(3);
+            var width = x[i + 1] - x[i];
+            var t = (value - x[i]) / width;
+            var t2 = t * t;
+            var t3 = t2 * t;
+
+            return (((two * t3) - (three * t2) + N.One) * y[i])
+                + ((t3 - (two * t2) + t) * width * slopes[i])
+                + (((-two * t3) + (three * t2)) * y[i + 1])
+                + ((t3 - t2) * width * slopes[i + 1]);
+        }
+
+        private static void ThrowIfNotPoints<N>(ReadOnlySpan<N> x, ReadOnlySpan<N> y)
+        {
+            if (x.Length < 2)
+                throw new ArgumentException("At least two points are required.", nameof(x));
+            if (y.Length != x.Length)
+                throw new ArgumentException("Abscissas and ordinates must have the same count.", nameof(y));
+        }
+
+        // slope of the straight line from a point to the next one
+        private static N Secant<N>(ReadOnlySpan<N> x, ReadOnlySpan<N> y, int index)
+            where N : IFloatingPoint<N>
+            => (y[index + 1] - y[index]) / (x[index + 1] - x[index]);
+
+        // three point estimate at an end, kept from reversing the direction or overshooting the nearest secant
+        private static N EndSlope<N>(N width, N nextWidth, N secant, N nextSecant)
+            where N : IFloatingPoint<N>
+        {
+            var three = N.CreateChecked(3);
+            var slope = ((((N.One + N.One) * width) + nextWidth) * secant - (width * nextSecant)) / (width + nextWidth);
+            if (slope * secant <= N.Zero)
+                return N.Zero;
+
+            return secant * nextSecant <= N.Zero && N.Abs(slope) > three * N.Abs(secant)
+                ? three * secant
+                : slope;
+        }
+    }
+
     /// <summary>Bilinear interpolation over the four corners of a unit square.</summary>
     /// <remarks><a href="https://en.wikipedia.org/wiki/Bilinear_interpolation">Wikipedia</a></remarks>
     public static class Bilinear

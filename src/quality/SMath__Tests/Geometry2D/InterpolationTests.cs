@@ -144,4 +144,93 @@ public class InterpolationTests
         Assert.Equal(point1, Interpolation.Curve.CatmullRom((0d, 0d), point1, point2, (3d, 0d), 0d));
         Assert.Equal(point2, Interpolation.Curve.CatmullRom((0d, 0d), point1, point2, (3d, 0d), 1d));
     }
+
+    private static readonly double[] s_x = [0d, 1d, 3d, 4d];
+    private static readonly double[] s_rising = [0d, 1d, 5d, 6d];
+    private static readonly double[] s_withMinimum = [4d, 2d, 1d, 3d];
+
+    private static double[] MonotoneSlopes(double[] x, double[] y)
+    {
+        var slopes = new double[x.Length];
+        Interpolation.MonotoneCubic.Slopes<double>(x, y, slopes);
+        return slopes;
+    }
+
+    private static Func<double, double> MonotoneCurve(double[] x, double[] y)
+    {
+        var slopes = MonotoneSlopes(x, y);
+        return value => Interpolation.MonotoneCubic.Eval<double>(value, x, y, slopes);
+    }
+
+    [Theory]
+    [InlineData(new[] { 0d }, new[] { 0d }, 1)]
+    [InlineData(new[] { 0d, 1d }, new[] { 0d }, 2)]
+    [InlineData(new[] { 0d, 1d }, new[] { 0d, 1d }, 1)]
+    public void MonotoneCubicSlopes_WrongCounts_Throws(double[] x, double[] y, int slopeCount)
+        => Assert.Throws<ArgumentException>(() => Interpolation.MonotoneCubic.Slopes<double>(x, y, new double[slopeCount]));
+
+    [Fact]
+    public void MonotoneCubicSlopes_AbscissasNotIncreasing_Throws()
+        => Assert.Throws<ArgumentOutOfRangeException>(() => MonotoneSlopes([0d, 1d, 1d], [0d, 1d, 2d]));
+
+    [Fact]
+    public void MonotoneCubicSlopes_AtATurningPoint_IsFlat()
+        => Assert.Equal(0d, MonotoneSlopes(s_x, s_withMinimum)[2]);
+
+    [Theory]
+    [InlineData(new[] { 0d }, new[] { 0d }, new[] { 0d })]
+    [InlineData(new[] { 0d, 1d }, new[] { 0d }, new[] { 0d, 0d })]
+    [InlineData(new[] { 0d, 1d }, new[] { 0d, 1d }, new[] { 0d })]
+    public void MonotoneCubicEval_WrongCounts_Throws(double[] x, double[] y, double[] slopes)
+        => Assert.Throws<ArgumentException>(() => Interpolation.MonotoneCubic.Eval<double>(0.5d, x, y, slopes));
+
+    [Fact]
+    public void MonotoneCubicEval_AtAPoint_GivesItsOrdinate()
+    {
+        var curve = MonotoneCurve(s_x, s_withMinimum);
+
+        for (var i = 0; i < s_x.Length; i++)
+            Assert.Equal(s_withMinimum[i], curve(s_x[i]), Tolerance);
+    }
+
+    [Fact]
+    public void MonotoneCubicEval_BetweenRisingPoints_NeverFallsOrOvershoots()
+    {
+        var curve = MonotoneCurve(s_x, s_rising);
+        var previous = 0d;
+
+        for (var i = 1; i <= 400; i++)
+        {
+            var value = curve(i / 100d);
+            Assert.InRange(value, previous - Tolerance, 6d + Tolerance);
+            previous = value;
+        }
+    }
+
+    [Fact]
+    public void MonotoneCubicEval_AroundAMinimum_StaysInsideTheNeighbouringPoints()
+    {
+        var curve = MonotoneCurve(s_x, s_withMinimum);
+
+        for (var i = 0; i <= 400; i++)
+            Assert.InRange(curve(i / 100d), 1d - Tolerance, 4d + Tolerance);
+    }
+
+    [Fact]
+    public void MonotoneCubicEval_AtAPoint_HasItsSlopeOnBothSides()
+    {
+        const double step = 1e-6;
+        var slope = MonotoneSlopes(s_x, s_rising)[1];
+        var curve = MonotoneCurve(s_x, s_rising);
+
+        Assert.Equal(slope, (curve(1d) - curve(1d - step)) / step, 1e-4);
+        Assert.Equal(slope, (curve(1d + step) - curve(1d)) / step, 1e-4);
+    }
+
+    [Theory]
+    [InlineData(-1d, -2d)]
+    [InlineData(3d, 6d)]
+    [InlineData(double.NaN, double.NaN)]
+    public void MonotoneCubicEval_OutsideThePoints_ContinuesAsAStraightLine(double value, double expected)
+        => Assert.Equal(expected, MonotoneCurve([0d, 1d], [0d, 2d])(value), Tolerance);
 }
