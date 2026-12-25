@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798223375513,
+  "lastUpdate": 1798223550293,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1698,6 +1698,54 @@ window.BENCHMARK_DATA = {
             "value": 166141.46663992744,
             "unit": "ns",
             "range": "± 666.0163174574461"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "0e157e042c48653c16ee4e3787a54d7a9c0514ec",
+          "message": "Merge branch 'rel/1.12'",
+          "timestamp": "2026-12-25T19:09:20+01:00",
+          "tree_id": "4b55c3346cde0f83aa0197781d1939f423fda79f",
+          "url": "https://github.com/jirikostiha/smath/commit/0e157e042c48653c16ee4e3787a54d7a9c0514ec"
+        },
+        "date": 1798223549746,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Enumerable",
+            "value": 820.1497265008779,
+            "unit": "ns",
+            "range": "± 1.6352141058448288"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Span",
+            "value": 761.4981739521027,
+            "unit": "ns",
+            "range": "± 5.3158952131166926"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_Intersection",
+            "value": 4973.086109924317,
+            "unit": "ns",
+            "range": "± 47.267196660613116"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_FromAngle",
+            "value": 120580.28275113492,
+            "unit": "ns",
+            "range": "± 3523.65342663726"
           }
         ]
       }
