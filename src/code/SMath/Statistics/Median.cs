@@ -13,6 +13,8 @@ public static class Median
         if (array.Length == 0) return double.NaN;
 
         Array.Sort(array);
+        if (double.IsNaN(array[0])) return double.NaN; // sorted before every number
+
         int mid = array.Length / 2;
 
         if (array.Length % 2 != 0)
@@ -31,6 +33,8 @@ public static class Median
             array[i] = double.CreateChecked(numbers[i]);
 
         Array.Sort(array);
+        if (double.IsNaN(array[0])) return double.NaN; // sorted before every number
+
         int mid = array.Length / 2;
 
         if (array.Length % 2 != 0)

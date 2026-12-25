@@ -60,4 +60,13 @@ public class MedianAndModeTest
         Assert.Single(modes);
         Assert.Equal(8, modes[0]);
     }
+
+    [Fact]
+    public void Median_WithNaN_IsNaN()
+    {
+        double[] numbers = [1, double.NaN, 3, 4];
+
+        Assert.Equal(double.NaN, Median.Eval<double>(numbers.AsSpan()));
+        Assert.Equal(double.NaN, Median.Eval(numbers.AsEnumerable()));
+    }
 }
