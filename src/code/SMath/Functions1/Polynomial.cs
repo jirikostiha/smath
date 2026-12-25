@@ -33,12 +33,13 @@ public static class Polynomial
     public static N Eval<N>(N x, ReadOnlySpan<N> coefficients)
         where N : INumberBase<N>
     {
-        if (coefficients.IsEmpty)
+        var degree = Degree(coefficients);
+        if (degree < 0)
             return N.Zero;
 
         // starts from the leading coefficient, zero times an infinite x would be NaN
-        var value = coefficients[^1];
-        for (int i = coefficients.Length - 2; i >= 0; i--)
+        var value = coefficients[degree];
+        for (int i = degree - 1; i >= 0; i--)
             value = (value * x) + coefficients[i];
 
         return value;
@@ -54,11 +55,12 @@ public static class Polynomial
     public static N DerivativeEval<N>(N x, ReadOnlySpan<N> coefficients)
         where N : INumberBase<N>
     {
-        if (coefficients.Length < 2)
+        var degree = Degree(coefficients);
+        if (degree < 1)
             return N.Zero;
 
-        var value = N.CreateChecked(coefficients.Length - 1) * coefficients[^1];
-        for (int i = coefficients.Length - 2; i >= 1; i--)
+        var value = N.CreateChecked(degree) * coefficients[degree];
+        for (int i = degree - 1; i >= 1; i--)
             value = (value * x) + (N.CreateChecked(i) * coefficients[i]);
 
         return value;

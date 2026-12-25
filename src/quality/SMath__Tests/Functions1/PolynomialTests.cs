@@ -110,4 +110,13 @@ public class PolynomialTests
         Assert.Equal(0d, Polynomial.DerivativeEval<double>(3d, [7d]));
         Assert.Equal(0d, Polynomial.DerivativeEval<double>(3d, []));
     }
+
+    [Fact]
+    public void Eval_AtInfinity_SkipsZeroLeadingCoefficients()
+    {
+        double[] padded = [1d, 2d, 0d];
+
+        Assert.Equal(double.PositiveInfinity, Polynomial.Eval(double.PositiveInfinity, new ReadOnlySpan<double>(padded)));
+        Assert.Equal(2d, Polynomial.DerivativeEval(double.PositiveInfinity, new ReadOnlySpan<double>(padded)));
+    }
 }
