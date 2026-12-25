@@ -141,4 +141,13 @@ public class GridFloodFillTests
 
         Assert.Equal(0, GridFloodFill.Regions(map.Width, map.Height, map, labels, queue));
     }
+
+    [Fact]
+    public void AreConnected_FromAnImpassableCell_IsFalse()
+    {
+        var map = new Map("#..");
+
+        Assert.False(GridFloodFill.AreConnected((0, 0), (2, 0), map.Width, map.Height, map, new int[map.CellCount], new int[map.CellCount]));
+        Assert.True(GridFloodFill.AreConnected((1, 0), (2, 0), map.Width, map.Height, map, new int[map.CellCount], new int[map.CellCount]));
+    }
 }

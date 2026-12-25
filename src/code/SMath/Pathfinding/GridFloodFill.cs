@@ -70,14 +70,15 @@ public static class GridFloodFill
         return Distances(sources, width, height, isPassable, distances, queue, connectivity, maxDistance);
     }
 
-    /// <summary>Determine if there is a path of passable cells between two cells.</summary>
+    /// <summary>Determine if there is a path of passable cells between two cells, both ends included.</summary>
     /// <remarks>It is the cheapest way to reject an unreachable target before running a full search.</remarks>
     public static bool AreConnected<TPassable>((int X, int Y) from, (int X, int Y) to, int width, int height,
         TPassable isPassable, Span<int> distances, Span<int> queue,
         GridConnectivity connectivity = GridConnectivity.Axial)
         where TPassable : IGridPredicate
     {
-        if (!Grid.Contains(from, width, height) || !Grid.Contains(to, width, height))
+        if (!Grid.Contains(from, width, height) || !Grid.Contains(to, width, height)
+            || !isPassable.Test(from.X, from.Y))
             return false;
 
         Distances(from, width, height, isPassable, distances, queue, connectivity);
