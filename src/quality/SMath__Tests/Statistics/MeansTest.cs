@@ -119,4 +119,16 @@ public class MeansTest
         Assert.True(double.IsNaN(ArithmeticMean.Eval(Array.Empty<int>())));
         Assert.True(double.IsNaN(ArithmeticMean.Eval(ReadOnlySpan<int>.Empty)));
     }
+
+    [Theory]
+    [InlineData(double.PositiveInfinity, 7)]
+    [InlineData(double.NegativeInfinity, 2)]
+    public void GeneralizedMean_OfInfiniteExponent_IsTheExtreme(double p, double expected)
+    {
+        double[] numbers = [3, 7, 2];
+
+        Assert.Equal(expected, GeneralizedMean.Eval<double>(numbers.AsSpan(), p));
+        Assert.Equal(expected, GeneralizedMean.Eval(numbers.AsEnumerable(), p));
+        Assert.Equal(double.NaN, GeneralizedMean.Eval(Enumerable.Empty<double>(), p));
+    }
 }
