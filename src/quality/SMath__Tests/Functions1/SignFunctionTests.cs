@@ -63,4 +63,10 @@ public class SignFunctionTests
         foreach (var x in new[] { 0.3d, 1.7d, 4.2d })
             Assert.Equal(-SignFunction.Eval(x), SignFunction.Eval(-x));
     }
+
+    [Fact]
+    public void Eval_OfNaN_IsNaN()
+    {
+        Assert.Equal(double.NaN, SignFunction.Eval(double.NaN));
+    }
 }

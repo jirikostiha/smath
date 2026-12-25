@@ -59,5 +59,5 @@ public class SignFunction : IMathFunction, ISingleDomain, ISingleImage
     /// <inheritdoc />
     public static N Eval<N>(N x)
         where N : INumberBase<N>, IComparisonOperators<N, N, bool>
-        => StepFunction.Eval(x, N.Zero, N.Zero, -N.One, N.One);
+        => N.IsNaN(x) ? x : StepFunction.Eval(x, N.Zero, N.Zero, -N.One, N.One);
 }
