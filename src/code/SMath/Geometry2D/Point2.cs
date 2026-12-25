@@ -306,7 +306,9 @@ public static class Point2
         {
             if (center.X >= bottomLimit.X && center.X <= topLimit.X
                 && center.Y >= bottomLimit.Y && center.Y <= topLimit.Y)
+            {
                 yield return center;
+            }
 
             yield break;
         }

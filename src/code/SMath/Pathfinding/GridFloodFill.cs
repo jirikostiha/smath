@@ -79,7 +79,9 @@ public static class GridFloodFill
     {
         if (!Grid.Contains(from, width, height) || !Grid.Contains(to, width, height)
             || !isPassable.Test(from.X, from.Y))
+        {
             return false;
+        }
 
         Distances(from, width, height, isPassable, distances, queue, connectivity);
 

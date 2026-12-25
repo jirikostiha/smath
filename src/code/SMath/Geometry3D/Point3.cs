@@ -441,7 +441,9 @@ public static class Point3
             if (center.X >= bottomLimit.X && center.X <= topLimit.X
                 && center.Y >= bottomLimit.Y && center.Y <= topLimit.Y
                 && center.Z >= bottomLimit.Z && center.Z <= topLimit.Z)
+            {
                 yield return center;
+            }
 
             yield break;
         }
