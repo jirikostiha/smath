@@ -56,6 +56,9 @@ public class Stumpff2 : IMathFunction, ISingleDomain, ISingleImage
         if (N.IsZero(x))
             return N.One / N.CreateTruncating(2);
 
+        if (N.IsInfinity(x))
+            return x > N.Zero ? N.Zero : N.PositiveInfinity;
+
         var root = N.Sqrt(N.Abs(x));
         var half = root / N.CreateTruncating(2);
 

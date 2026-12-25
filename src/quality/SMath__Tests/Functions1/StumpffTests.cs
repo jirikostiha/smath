@@ -86,4 +86,13 @@ public class StumpffTests
         Assert.Equal(1d, Stumpff3.Eval(1e206d) * 1e206d, 12);
         Assert.Equal(1f, Stumpff3.Eval(1e26f) * 1e26f, 6);
     }
+
+    [Fact]
+    public void Limits_AtInfinity()
+    {
+        Assert.Equal(0d, Stumpff2.Eval(double.PositiveInfinity));
+        Assert.Equal(0d, Stumpff3.Eval(double.PositiveInfinity));
+        Assert.Equal(double.PositiveInfinity, Stumpff2.Eval(double.NegativeInfinity));
+        Assert.Equal(double.PositiveInfinity, Stumpff3.Eval(double.NegativeInfinity));
+    }
 }

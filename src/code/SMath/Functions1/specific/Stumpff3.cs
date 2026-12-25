@@ -61,6 +61,9 @@ public class Stumpff3 : IMathFunction, ISingleDomain, ISingleImage
         if (N.Abs(x) < N.CreateTruncating(SeriesLimit))
             return Series(x);
 
+        if (N.IsInfinity(x))
+            return x > N.Zero ? N.Zero : N.PositiveInfinity;
+
         var root = N.Sqrt(N.Abs(x));
         var difference = x > N.Zero ? root - N.Sin(root) : N.Sinh(root) - root;
 
