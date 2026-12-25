@@ -51,8 +51,8 @@ public static class Point2
     /// <remarks><a href="https://en.wikipedia.org/wiki/Taxicab_geometry">Wikipedia</a></remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static N ManhattanDistance<N>((N X, N Y) point1, (N X, N Y) point2)
-        where N : INumberBase<N>
-        => N.Abs(point1.X - point2.X) + N.Abs(point1.Y - point2.Y);
+        where N : INumber<N>
+        => AbsDifference(point1.X, point2.X) + AbsDifference(point1.Y, point2.Y);
 
     /// <summary>Chebyshev distance of point and origin</summary>
     /// <remarks><a href="https://en.wikipedia.org/wiki/Chebyshev_distance">Wikipedia</a></remarks>
@@ -66,7 +66,7 @@ public static class Point2
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static N ChebyshevDistance<N>((N X, N Y) point1, (N X, N Y) point2)
         where N : INumber<N>
-        => N.Max(N.Abs(point1.X - point2.X), N.Abs(point1.Y - point2.Y));
+        => N.Max(AbsDifference(point1.X, point2.X), AbsDifference(point1.Y, point2.Y));
 
     /// <summary>Minkowski distance of point and origin.</summary>
     /// <remarks><a href="https://en.wikipedia.org/wiki/Minkowski_distance">Wikipedia</a></remarks>
@@ -774,4 +774,10 @@ public static class Point2
 
         return count;
     }
+
+    /// <summary> Distance of two numbers. The lower one is subtracted, as the opposite difference wraps around in an unsigned type. </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static N AbsDifference<N>(N a, N b)
+        where N : INumber<N>
+        => a > b ? a - b : b - a;
 }

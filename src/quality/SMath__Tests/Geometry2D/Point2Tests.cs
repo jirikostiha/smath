@@ -243,4 +243,11 @@ public class Point2Tests
         Assert.Equal(8, Point2.CoordinatesAtChebyshevDistance(center, 1u, (0u, 0u), (5u, 5u)).Take(100).Count());
         Assert.Equal(8, Point2.CoordinatesAtChebyshevDistance(center, 1u, new (uint X, uint Y)[8]));
     }
+
+    [Fact]
+    public void Distances_OfUnsignedNumbers_DoNotWrap()
+    {
+        Assert.Equal(5u, Point2.ManhattanDistance((1u, 5u), (3u, 2u)));
+        Assert.Equal(3u, Point2.ChebyshevDistance((1u, 2u), (3u, 5u)));
+    }
 }

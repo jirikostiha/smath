@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using SMath.Geometry2D;
 
 namespace SMath.Geometry3D;
 
@@ -83,8 +84,8 @@ public static class Point3
     /// <summary>Manhattan or taxicab distance of two points.</summary>
     /// <remarks><a href="https://en.wikipedia.org/wiki/Taxicab_geometry">Wikipedia</a></remarks>
     public static N ManhattanDistance<N>((N X, N Y, N Z) point1, (N X, N Y, N Z) point2)
-        where N : INumberBase<N>
-        => N.Abs(point1.X - point2.X) + N.Abs(point1.Y - point2.Y) + N.Abs(point1.Z - point2.Z);
+        where N : INumber<N>
+        => Point2.AbsDifference(point1.X, point2.X) + Point2.AbsDifference(point1.Y, point2.Y) + Point2.AbsDifference(point1.Z, point2.Z);
 
     /// <summary>Chebyshev distance of point and origin</summary>
     /// <remarks><a href="https://en.wikipedia.org/wiki/Chebyshev_distance">Wikipedia</a></remarks>
@@ -98,7 +99,7 @@ public static class Point3
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static N ChebyshevDistance<N>((N X, N Y, N Z) point1, (N X, N Y, N Z) point2)
         where N : INumber<N>
-        => N.Max(N.Max(N.Abs(point1.X - point2.X), N.Abs(point1.Y - point2.Y)), N.Abs(point1.Z - point2.Z));
+        => N.Max(N.Max(Point2.AbsDifference(point1.X, point2.X), Point2.AbsDifference(point1.Y, point2.Y)), Point2.AbsDifference(point1.Z, point2.Z));
 
     /// <summary>Minkowski distance of point and origin.</summary>
     /// <remarks><a href="https://en.wikipedia.org/wiki/Minkowski_distance">Wikipedia</a></remarks>
