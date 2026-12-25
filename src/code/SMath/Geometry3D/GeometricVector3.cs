@@ -250,13 +250,30 @@ public static class GeometricVector3
             return (u, CrossProduct.FromCartesian(w, u), w);
         }
 
-        /// <summary> Basis by the Gram-Schmidt process: the first vector points along <paramref name="vector1"/>, the second lies in the plane of both vectors. The second and third are zero when the vectors are parallel. </summary>
+        /// <summary> Basis by the Gram-Schmidt process: the first vector points along <paramref name="vector1"/>, the second lies in the plane of both vectors. The second and third are zero when the vectors are parallel within the rounding. </summary>
         public static ((N X, N Y, N Z) E1, (N X, N Y, N Z) E2, (N X, N Y, N Z) E3) FromCartesian<N>((N X, N Y, N Z) vector1, (N X, N Y, N Z) vector2)
-            where N : IRootFunctions<N>
+            where N : IFloatingPointIeee754<N>
         {
             var e1 = Cartesian.Normalized(vector1);
-            var e2 = Cartesian.Normalized(Rejection.FromCartesian(vector2, e1));
+            var e2 = NormalizedRejection(vector2, e1);
             return (e1, e2, CrossProduct.FromCartesian(e1, e2));
+        }
+
+        /// <summary> Distance of one from the next number of the type, the relative error a rounding leaves. </summary>
+        internal static N RoundingUnit<N>()
+            where N : IFloatingPointIeee754<N>
+            => N.BitIncrement(N.One) - N.One;
+
+        // Unit rejection of a vector from a unit one, zero when only the rounding is left of it. The rejection of a nearly
+        // parallel vector is not perpendicular any more, a second one restores that.
+        internal static (N X, N Y, N Z) NormalizedRejection<N>((N X, N Y, N Z) vector, (N X, N Y, N Z) unit)
+            where N : IFloatingPointIeee754<N>
+        {
+            var rejection = Rejection.FromCartesian(vector, unit);
+            var tolerance = N.CreateTruncating(4) * RoundingUnit<N>() * Magnitude.FromCartesian(vector);
+            return Magnitude.FromCartesian(rejection) <= tolerance
+                ? (N.Zero, N.Zero, N.Zero)
+                : Cartesian.Normalized(Rejection.FromCartesian(rejection, unit));
         }
     }
 

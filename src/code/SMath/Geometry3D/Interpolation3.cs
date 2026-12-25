@@ -31,7 +31,7 @@ public static class Interpolation3
         public static (N X, N Y, N Z) Eval<N>((N X, N Y, N Z) from, (N X, N Y, N Z) to, N t)
             where N : IFloatingPointIeee754<N>
         {
-            var u = GeometricVector3.Cartesian.Normalized(GeometricVector3.Rejection.FromCartesian(to, from));
+            var u = GeometricVector3.OrthonormalBasis.NormalizedRejection(to, from);
             if (GeometricVector3.MagnitudeSquared.FromCartesian(u) == N.Zero)
             {
                 u = GeometricVector3.Normal.FromCartesian(from);

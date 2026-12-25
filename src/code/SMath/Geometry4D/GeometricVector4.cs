@@ -185,7 +185,7 @@ public static class GeometricVector4
     {
         /// <summary> Basis whose first vector points along the input vector. The others come from two axes other than the one the input leans on most. The vectors of a zero input are zero. </summary>
         public static ((N X, N Y, N Z, N W) E1, (N X, N Y, N Z, N W) E2, (N X, N Y, N Z, N W) E3, (N X, N Y, N Z, N W) E4) FromCartesian<N>((N X, N Y, N Z, N W) vector)
-            where N : INumber<N>, IRootFunctions<N>
+            where N : IFloatingPointIeee754<N>
         {
             var zero = (N.Zero, N.Zero, N.Zero, N.Zero);
             if (vector == zero)
@@ -209,15 +209,28 @@ public static class GeometricVector4
 
         /// <summary>
         /// Basis whose first vector points along <paramref name="vector1"/>, the second lies in the plane of the first two vectors and the third in the space of all three.
-        /// The fourth completes the right-handed basis. A vector that depends on the earlier ones is zero, and then so is the fourth.
+        /// The fourth completes the right-handed basis. A vector that depends on the earlier ones within the rounding is zero, and then so is the fourth.
         /// </summary>
         public static ((N X, N Y, N Z, N W) E1, (N X, N Y, N Z, N W) E2, (N X, N Y, N Z, N W) E3, (N X, N Y, N Z, N W) E4) FromCartesian<N>((N X, N Y, N Z, N W) vector1, (N X, N Y, N Z, N W) vector2, (N X, N Y, N Z, N W) vector3)
-            where N : IRootFunctions<N>
+            where N : IFloatingPointIeee754<N>
         {
+            var zero = (N.Zero, N.Zero, N.Zero, N.Zero);
             var e1 = Cartesian.Normalized(vector1);
-            var e2 = Cartesian.Normalized(Rejection.FromCartesian(vector2, e1));
-            var e3 = Cartesian.Normalized(Rejection.FromCartesian(Rejection.FromCartesian(vector3, e1), e2));
+            var e2 = NormalizedRejection(vector2, e1, zero);
+            var e3 = NormalizedRejection(vector3, e1, e2);
             return (e1, e2, e3, CrossProduct.FromCartesian(e1, e2, e3));
+        }
+
+        // Unit rejection of a vector from two unit ones, zero when only the rounding is left of it. The rejection of a nearly
+        // dependent vector is not perpendicular any more, a second one restores that.
+        private static (N X, N Y, N Z, N W) NormalizedRejection<N>((N X, N Y, N Z, N W) vector, (N X, N Y, N Z, N W) unit1, (N X, N Y, N Z, N W) unit2)
+            where N : IFloatingPointIeee754<N>
+        {
+            var rejection = Rejection.FromCartesian(Rejection.FromCartesian(vector, unit1), unit2);
+            var tolerance = N.CreateTruncating(4) * Geometry3D.GeometricVector3.OrthonormalBasis.RoundingUnit<N>() * Magnitude.FromCartesian(vector);
+            return Magnitude.FromCartesian(rejection) <= tolerance
+                ? (N.Zero, N.Zero, N.Zero, N.Zero)
+                : Cartesian.Normalized(Rejection.FromCartesian(Rejection.FromCartesian(rejection, unit1), unit2));
         }
     }
 

@@ -77,4 +77,20 @@ public class Interpolation3Tests
         Assert.Equal(vector.Y, result.Y, Precision);
         Assert.Equal(vector.Z, result.Z, Precision);
     }
+
+    [Fact]
+    public void Spherical_BetweenNearlyOppositeVectors_StaysUnit()
+    {
+        var random = new Random(1);
+        for (int i = 0; i < 1000; i++)
+        {
+            var from = GeometricVector3.Cartesian.Normalized((random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
+            var to = GeometricVector3.Cartesian.Normalized((-3 * from.Item1, -3 * from.Item2, -3 * from.Item3));
+
+            var middle = Interpolation3.Spherical.Eval(from, to, 0.5);
+
+            Assert.Equal(1d, GeometricVector3.Magnitude.FromCartesian(middle), 1e-12);
+            Assert.Equal(0d, GeometricVector3.DotProduct.FromCartesian(from, middle), 1e-12);
+        }
+    }
 }

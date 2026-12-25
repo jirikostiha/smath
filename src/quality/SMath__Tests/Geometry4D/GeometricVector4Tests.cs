@@ -214,4 +214,18 @@ public class GeometricVector4Tests
     [Fact]
     public void ReflectionFlipsTheComponentAlongTheNormal() =>
         Assert.Equal((1d, 2d, 3d, -4d), GeometricVector4.Reflection.FromCartesian((1d, 2d, 3d, 4d), (0d, 0d, 0d, 1d)));
+
+    [Fact]
+    public void OrthonormalBasis_OfVectorsDependentWithinTheRounding_HasNoThirdVector()
+    {
+        var vector1 = (0.1, 0.7, -0.3, 0.2);
+        var vector2 = (0.3, -0.1, 0.9, 0.4);
+        var dependent = (0.1 * 1.1 + 0.3 * 0.7, 0.7 * 1.1 - 0.1 * 0.7, -0.3 * 1.1 + 0.9 * 0.7, 0.2 * 1.1 + 0.4 * 0.7);
+
+        var (_, e2, e3, e4) = GeometricVector4.OrthonormalBasis.FromCartesian(vector1, vector2, dependent);
+
+        Assert.Equal(1d, GeometricVector4.Magnitude.FromCartesian(e2), 1e-14);
+        Assert.Equal((0d, 0d, 0d, 0d), e3);
+        Assert.Equal((0d, 0d, 0d, 0d), e4);
+    }
 }

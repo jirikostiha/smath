@@ -257,4 +257,29 @@ public class GeometricVector3Tests
         Assert.Equal(0d, GeometricVector3.Angle.FromCartesian((0d, 0d, 0d), (-1d, -1d, -1d)));
         Assert.Equal(0d, GeometricVector3.Angle.FromCartesian((0d, 0d, 0d), (-1d, -1d, -1d), (0d, 0d, 1d)));
     }
+
+    [Fact]
+    public void OrthonormalBasis_OfVectorsParallelWithinTheRounding_HasNoSecondVector()
+    {
+        var vector = (0.1, 0.7, -0.3);
+        var parallel = (0.1 * 1.1, 0.7 * 1.1, -0.3 * 1.1);
+
+        var (_, e2, e3) = GeometricVector3.OrthonormalBasis.FromCartesian(vector, parallel);
+
+        Assert.Equal((0d, 0d, 0d), e2);
+        Assert.Equal((0d, 0d, 0d), e3);
+    }
+
+    [Theory]
+    [InlineData(1e-6)]
+    [InlineData(1e-10)]
+    [InlineData(1e-13)]
+    public void OrthonormalBasis_OfNearlyParallelVectors_IsOrthonormal(double offset)
+    {
+        var (e1, e2, e3) = GeometricVector3.OrthonormalBasis.FromCartesian((0.1, 0.7, -0.3), (0.1 + offset, 0.7, -0.3));
+
+        Assert.Equal(0d, GeometricVector3.DotProduct.FromCartesian(e1, e2), 1e-14);
+        Assert.Equal(1d, GeometricVector3.Magnitude.FromCartesian(e2), 1e-14);
+        Assert.Equal(1d, GeometricVector3.Magnitude.FromCartesian(e3), 1e-14);
+    }
 }
