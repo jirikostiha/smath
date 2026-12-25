@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798223550293,
+  "lastUpdate": 1798231167250,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1746,6 +1746,54 @@ window.BENCHMARK_DATA = {
             "value": 120580.28275113492,
             "unit": "ns",
             "range": "± 3523.65342663726"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "405179e8fb52e4e870befc86ff631a4897287d06",
+          "message": "feat: Interpolation - monotone cubic interpolation\n\n- slopes of Fritsch and Carlson\n- straight line outside points\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-25T20:26:33+01:00",
+          "tree_id": "317edac6bd15356b165de2826055373fe4489bb5",
+          "url": "https://github.com/jirikostiha/smath/commit/405179e8fb52e4e870befc86ff631a4897287d06"
+        },
+        "date": 1798231166548,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Enumerable",
+            "value": 1129.7380259377617,
+            "unit": "ns",
+            "range": "± 6.22710720191551"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Span",
+            "value": 1072.4069753374372,
+            "unit": "ns",
+            "range": "± 7.239739804683333"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_Intersection",
+            "value": 4767.4986243614785,
+            "unit": "ns",
+            "range": "± 11.415038991497088"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_FromAngle",
+            "value": 165747.09438852163,
+            "unit": "ns",
+            "range": "± 801.3558601091701"
           }
         ]
       }
