@@ -23,10 +23,18 @@ public class FactorialTests
     }
 
     [Fact]
-    public void Eval_OfMaximalValue_Terminates()
+    public void Eval_BeyondTheRange_Throws()
     {
-        // 255! is a multiple of 256, so the wrapped product of the byte is zero
-        Assert.Equal(0, Factorial.Eval(byte.MaxValue));
+        Assert.Equal(479001600, Factorial.Eval(12));
+        Assert.Throws<OverflowException>(() => Factorial.Eval(13));
+        Assert.Throws<OverflowException>(() => Factorial.Eval(byte.MaxValue));
+        Assert.Throws<OverflowException>(() => Factorial.Rising.Eval(12, 9));
+    }
+
+    [Fact]
+    public void Falling_OfMoreFactorsThanAnUnsignedNumberHas_IsZero()
+    {
+        Assert.Equal(0u, Factorial.Falling.Eval(2u, 5u));
     }
 
     [Fact]

@@ -14,6 +14,7 @@ public static class Factorial
     /// <summary>Factorial of a non negative number.</summary>
     /// <remarks> Factorial of zero is the empty product, one. </remarks>
     /// <exception cref="ArgumentOutOfRangeException"> Number is negative. </exception>
+    /// <exception cref="OverflowException"> The factorial does not fit into the type. </exception>
     public static NInt Eval<NInt>(NInt n)
         where NInt : IBinaryInteger<NInt>
     {
@@ -30,6 +31,7 @@ public static class Factorial
         /// <summary>Product of <paramref name="k"/> numbers descending from <paramref name="n"/>.</summary>
         /// <remarks> The empty product is one. </remarks>
         /// <exception cref="ArgumentOutOfRangeException"> Count of factors is negative. </exception>
+        /// <exception cref="OverflowException"> The product does not fit into the type. </exception>
         public static NInt Eval<NInt>(NInt n, NInt k)
             where NInt : IBinaryInteger<NInt>
         {
@@ -37,8 +39,9 @@ public static class Factorial
                 throw new ArgumentOutOfRangeException(nameof(k), "Count of factors cannot be negative.");
 
             var product = NInt.One;
-            for (var i = NInt.Zero; i < k; i++)
-                product *= n - i;
+            // a zero factor ends the product, the factors below it may not fit into an unsigned type
+            for (var i = NInt.Zero; i < k && product != NInt.Zero; i++)
+                product = checked(product * (n - i));
 
             return product;
         }
@@ -51,6 +54,7 @@ public static class Factorial
         /// <summary>Product of <paramref name="k"/> numbers ascending from <paramref name="n"/>.</summary>
         /// <remarks> The empty product is one. </remarks>
         /// <exception cref="ArgumentOutOfRangeException"> Count of factors is negative. </exception>
+        /// <exception cref="OverflowException"> The product does not fit into the type. </exception>
         public static NInt Eval<NInt>(NInt n, NInt k)
             where NInt : IBinaryInteger<NInt>
         {
@@ -59,7 +63,7 @@ public static class Factorial
 
             var product = NInt.One;
             for (var i = NInt.Zero; i < k; i++)
-                product *= n + i;
+                product = checked(product * (n + i));
 
             return product;
         }

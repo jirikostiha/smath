@@ -14,6 +14,7 @@ public static class Permutations
 {
     /// <summary>Counts all non empty permutations of <paramref name="n"/> elements.</summary>
     /// <remarks> Sum of all k-permutations of n. </remarks>
+    /// <exception cref="OverflowException"> The count does not fit into the type. </exception>
     public static NInt Count<NInt>(NInt n)
         where NInt : IBinaryInteger<NInt>
     {
@@ -25,8 +26,8 @@ public static class Permutations
         for (var k = NInt.Zero; k < n; k++)
         {
             // every falling factorial follows from the previous one, so the sum takes n multiplications
-            falling *= n - k;
-            sum += falling;
+            falling = checked(falling * (n - k));
+            sum = checked(sum + falling);
         }
 
         return sum;

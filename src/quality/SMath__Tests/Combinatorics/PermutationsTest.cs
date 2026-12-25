@@ -12,10 +12,9 @@ public class PermutationsTest
     }
 
     [Fact]
-    public void Count_OfMaximalValue_Terminates()
+    public void Count_BeyondTheRange_Throws()
     {
-        // the wrapped sum of the falling factorials of 255, modulo 256
-        Assert.Equal(187, Permutations.Count(byte.MaxValue));
+        Assert.Throws<OverflowException>(() => Permutations.Count(byte.MaxValue));
     }
 
     [Theory]
