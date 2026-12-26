@@ -8,18 +8,7 @@ public static class ListExtension
     /// <summary>Finds the kth smallest element of a list by a selected numeric value.</summary>
     public static T KthSmallestElement<T, N>(this IList<T> list, int k, Func<T, N> valueSelector)
         where N : IComparisonOperators<N, N, bool>
-    {
-        ArgumentNullException.ThrowIfNull(list);
-        ArgumentNullException.ThrowIfNull(valueSelector);
-
-        if (list.Count == 0)
-            throw new ArgumentException("List cannot be empty.", nameof(list));
-
-        if (k < 1 || k > list.Count)
-            throw new ArgumentOutOfRangeException(nameof(k), k, "Rank k has to be between 1 and list count.");
-
-        return QuickSelect(list, k - 1, 0, list.Count - 1, valueSelector, smallestFirst: true);
-    }
+        => KthElement(list, k, valueSelector, smallestFirst: true);
 
     /// <summary>Finds the kth smallest element of a list.</summary>
     public static N KthSmallestElement<N>(this IList<N> list, int k)
@@ -38,46 +27,12 @@ public static class ListExtension
     /// <returns> Kth smallest element. </returns>
     public static T KthSmallestElement<T, N>(this IList<T> list, int k, int start, int end, Func<T, N> valueSelector)
         where N : IComparisonOperators<N, N, bool>
-    {
-        ArgumentNullException.ThrowIfNull(list);
-        ArgumentNullException.ThrowIfNull(valueSelector);
-
-        if (list.Count == 0)
-            throw new ArgumentException("List cannot be empty.", nameof(list));
-
-        if (start < 0 || start >= list.Count)
-            throw new ArgumentOutOfRangeException(nameof(start), start, "Start index has to be within list bounds.");
-
-        if (end < 0 || end >= list.Count)
-            throw new ArgumentOutOfRangeException(nameof(end), end, "End index has to be within list bounds.");
-
-        if (start > end)
-            throw new ArgumentException("Start index cannot be greater than end index.");
-
-        if (k < 1 || k > list.Count)
-            throw new ArgumentOutOfRangeException(nameof(k), k, "Rank k has to be between 1 and list count.");
-
-        if (k - 1 < start || k - 1 > end)
-            throw new ArgumentOutOfRangeException(nameof(k), k, "Rank k has to be within the specified range [start + 1, end + 1].");
-
-        return QuickSelect(list, k - 1, start, end, valueSelector, smallestFirst: true);
-    }
+        => KthElement(list, k, start, end, valueSelector, smallestFirst: true);
 
     /// <summary>Finds the kth largest element of a list by a selected numeric value.</summary>
     public static T KthLargestElement<T, N>(this IList<T> list, int k, Func<T, N> valueSelector)
         where N : IComparisonOperators<N, N, bool>
-    {
-        ArgumentNullException.ThrowIfNull(list);
-        ArgumentNullException.ThrowIfNull(valueSelector);
-
-        if (list.Count == 0)
-            throw new ArgumentException("List cannot be empty.", nameof(list));
-
-        if (k < 1 || k > list.Count)
-            throw new ArgumentOutOfRangeException(nameof(k), k, "Rank k has to be between 1 and list count.");
-
-        return QuickSelect(list, k - 1, 0, list.Count - 1, valueSelector, smallestFirst: false);
-    }
+        => KthElement(list, k, valueSelector, smallestFirst: false);
 
     /// <summary>Finds the kth largest element of a list.</summary>
     public static N KthLargestElement<N>(this IList<N> list, int k)
@@ -96,6 +51,25 @@ public static class ListExtension
     /// <returns> Kth largest element. </returns>
     public static T KthLargestElement<T, N>(this IList<T> list, int k, int start, int end, Func<T, N> valueSelector)
         where N : IComparisonOperators<N, N, bool>
+        => KthElement(list, k, start, end, valueSelector, smallestFirst: false);
+
+    private static T KthElement<T, N>(IList<T> list, int k, Func<T, N> valueSelector, bool smallestFirst)
+        where N : IComparisonOperators<N, N, bool>
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        ArgumentNullException.ThrowIfNull(valueSelector);
+
+        if (list.Count == 0)
+            throw new ArgumentException("List cannot be empty.", nameof(list));
+
+        if (k < 1 || k > list.Count)
+            throw new ArgumentOutOfRangeException(nameof(k), k, "Rank k has to be between 1 and list count.");
+
+        return QuickSelect(list, k - 1, 0, list.Count - 1, valueSelector, smallestFirst);
+    }
+
+    private static T KthElement<T, N>(IList<T> list, int k, int start, int end, Func<T, N> valueSelector, bool smallestFirst)
+        where N : IComparisonOperators<N, N, bool>
     {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(valueSelector);
@@ -118,7 +92,7 @@ public static class ListExtension
         if (k - 1 < start || k - 1 > end)
             throw new ArgumentOutOfRangeException(nameof(k), k, "Rank k has to be within the specified range [start + 1, end + 1].");
 
-        return QuickSelect(list, k - 1, start, end, valueSelector, smallestFirst: false);
+        return QuickSelect(list, k - 1, start, end, valueSelector, smallestFirst);
     }
 
     /// <summary>Quickselect narrowed by a three way partition around a median of three pivot.</summary>
