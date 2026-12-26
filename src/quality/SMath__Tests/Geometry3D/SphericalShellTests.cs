@@ -27,4 +27,13 @@ public class SphericalShellTests
     {
         Assert.Equal(1d, SphericalShell.Thickness(1d, 2d));
     }
+
+    [Fact]
+    public void VolumeOfAThinShell_KeepsThePrecision()
+    {
+        const float inner = 0.9999f;
+        var expected = SphericalShell.Region.Volume.FromRadii((double)inner, 1d);
+
+        Assert.Equal(1d, SphericalShell.Region.Volume.FromRadii(inner, 1f) / expected, 1e-6);
+    }
 }

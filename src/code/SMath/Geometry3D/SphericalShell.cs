@@ -54,7 +54,9 @@ public static class SphericalShell
         {
             public static N FromRadii<N>(N innerRadius, N outerRadius)
                 where N : IFloatingPointConstants<N>
-                => Sphere.Region.Volume.FromRadius(outerRadius) - Sphere.Region.Volume.FromRadius(innerRadius);
+                // the difference of the cubes in the product form, which does not cancel for a thin shell
+                => N.CreateChecked(4) / N.CreateChecked(3) * N.Pi * (outerRadius - innerRadius)
+                    * ((outerRadius * outerRadius) + (outerRadius * innerRadius) + (innerRadius * innerRadius));
         }
     }
 }
