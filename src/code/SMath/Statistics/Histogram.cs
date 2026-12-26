@@ -19,29 +19,7 @@ public static class Histogram
     public static (N Bound, NInt Count)[] GetExclusive<N, NInt>(IEnumerable<N> numbers, IList<N> bounds)
         where N : INumberBase<N>, IComparisonOperators<N, N, bool>
         where NInt : IBinaryInteger<NInt>
-    {
-        var bins = new (N Bound, NInt Count)[bounds.Count + 1];
-        // initialize bins
-        for (int i = 0; i < bounds.Count; i++)
-            bins[i] = (bounds[i], NInt.Zero);
-
-        foreach (var number in numbers)
-        {
-            // the last bin has no upper bound, everything above the last bound falls into it
-            for (int i = 0; i < bounds.Count; i++)
-            {
-                if (number < bins[i].Bound)
-                {
-                    bins[i].Count += NInt.One;
-                    goto outerLoopEnd;
-                }
-            }
-            bins[^1].Count += NInt.One;
-        outerLoopEnd:;
-        }
-
-        return bins;
-    }
+        => Get<N, NInt>(numbers, bounds, isInclusive: false);
 
     /// <summary>
     /// Get histogram. A number falls into the first bin whose bound it does not exceed.
@@ -56,28 +34,7 @@ public static class Histogram
     public static (N Bound, NInt Count)[] GetInclusive<N, NInt>(IEnumerable<N> numbers, IList<N> bounds)
         where N : INumberBase<N>, IComparisonOperators<N, N, bool>
         where NInt : IBinaryInteger<NInt>
-    {
-        var bins = new (N Bound, NInt Count)[bounds.Count + 1];
-        for (int i = 0; i < bounds.Count; i++)
-            bins[i] = (bounds[i], NInt.Zero);
-
-        foreach (var number in numbers)
-        {
-            // the last bin has no upper bound, everything above the last bound falls into it
-            for (int i = 0; i < bounds.Count; i++)
-            {
-                if (number <= bins[i].Bound)
-                {
-                    bins[i].Count += NInt.One;
-                    goto outerLoopEnd;
-                }
-            }
-            bins[^1].Count += NInt.One;
-        outerLoopEnd:;
-        }
-
-        return bins;
-    }
+        => Get<N, NInt>(numbers, bounds, isInclusive: true);
 
     /// <summary>
     /// Get histogram. A number falls into the first bin whose bound it is strictly below.
@@ -92,33 +49,7 @@ public static class Histogram
     public static (N Bound, NInt Count)[] GetExclusive<N, NInt>(ReadOnlySpan<N> numbers, ReadOnlySpan<N> bounds)
         where N : INumberBase<N>, IComparisonOperators<N, N, bool>
         where NInt : IBinaryInteger<NInt>
-    {
-        var bins = new (N Bound, NInt Count)[bounds.Length + 1];
-        var binSpan = bins.AsSpan();
-        for (int i = 0; i < bounds.Length; i++)
-            binSpan[i] = (bounds[i], NInt.Zero);
-
-        for (int n = 0; n < numbers.Length; n++)
-        {
-            var number = numbers[n];
-            // the last bin has no upper bound, everything above the last bound falls into it
-            var placed = false;
-            for (int i = 0; i < bounds.Length; i++)
-            {
-                if (number < binSpan[i].Bound)
-                {
-                    binSpan[i].Count += NInt.One;
-                    placed = true;
-                    break;
-                }
-            }
-
-            if (!placed)
-                binSpan[^1].Count += NInt.One;
-        }
-
-        return bins;
-    }
+        => Get<N, NInt>(numbers, bounds, isInclusive: false);
 
     /// <summary>
     /// Get histogram. A number falls into the first bin whose bound it does not exceed.
@@ -133,31 +64,66 @@ public static class Histogram
     public static (N Bound, NInt Count)[] GetInclusive<N, NInt>(ReadOnlySpan<N> numbers, ReadOnlySpan<N> bounds)
         where N : INumberBase<N>, IComparisonOperators<N, N, bool>
         where NInt : IBinaryInteger<NInt>
+        => Get<N, NInt>(numbers, bounds, isInclusive: true);
+
+    private static (N Bound, NInt Count)[] Get<N, NInt>(IEnumerable<N> numbers, IList<N> bounds, bool isInclusive)
+        where N : INumberBase<N>, IComparisonOperators<N, N, bool>
+        where NInt : IBinaryInteger<NInt>
+    {
+        var keys = new N[bounds.Count];
+        bounds.CopyTo(keys, 0);
+        var bins = Bins<N, NInt>(keys);
+
+        foreach (var number in numbers)
+            bins[BinIndex(number, keys, isInclusive)].Count += NInt.One;
+
+        return bins;
+    }
+
+    private static (N Bound, NInt Count)[] Get<N, NInt>(ReadOnlySpan<N> numbers, ReadOnlySpan<N> bounds, bool isInclusive)
+        where N : INumberBase<N>, IComparisonOperators<N, N, bool>
+        where NInt : IBinaryInteger<NInt>
+    {
+        var keys = bounds.ToArray();
+        var bins = Bins<N, NInt>(keys);
+
+        foreach (var number in numbers)
+            bins[BinIndex(number, keys, isInclusive)].Count += NInt.One;
+
+        return bins;
+    }
+
+    // creates the empty bins and turns the bounds into the keys of the binary search
+    private static (N Bound, NInt Count)[] Bins<N, NInt>(Span<N> bounds)
+        where N : INumberBase<N>, IComparisonOperators<N, N, bool>
+        where NInt : IBinaryInteger<NInt>
     {
         var bins = new (N Bound, NInt Count)[bounds.Length + 1];
-        var binSpan = bins.AsSpan();
         for (int i = 0; i < bounds.Length; i++)
-            binSpan[i] = (bounds[i], NInt.Zero);
-
-        for (int n = 0; n < numbers.Length; n++)
         {
-            var number = numbers[n];
-            // the last bin has no upper bound, everything above the last bound falls into it
-            var placed = false;
-            for (int i = 0; i < bounds.Length; i++)
-            {
-                if (number <= binSpan[i].Bound)
-                {
-                    binSpan[i].Count += NInt.One;
-                    placed = true;
-                    break;
-                }
-            }
-
-            if (!placed)
-                binSpan[^1].Count += NInt.One;
+            bins[i] = (bounds[i], NInt.Zero);
+            // a bound out of the ascending order, or NaN, is never the first one to fit, the bound before it takes its place
+            if (i > 0 && !(bounds[i] > bounds[i - 1]) && !N.IsNaN(bounds[i - 1]))
+                bounds[i] = bounds[i - 1];
         }
 
         return bins;
+    }
+
+    // the last bin has no upper bound, everything above the last bound and NaN falls into it
+    private static int BinIndex<N>(N number, ReadOnlySpan<N> keys, bool isInclusive)
+        where N : INumberBase<N>, IComparisonOperators<N, N, bool>
+    {
+        var low = 0;
+        for (var length = keys.Length; length > 0;)
+        {
+            var half = (length + 1) / 2;
+            var key = keys[low + half - 1];
+            // multiplied instead of branched, the comparison of random numbers is unpredictable to the processor
+            low += half * ((isInclusive ? number <= key : number < key) ? 0 : 1);
+            length -= half;
+        }
+
+        return low;
     }
 }
