@@ -2,7 +2,7 @@ name: Publish
 
 # Self-contained nuget.org publish (OIDC trusted publishing). Inlined, never a
 # cross-repo reusable: nuget.org binds the OIDC token's repository + job_workflow_ref
-# to the same repo, so the login + push must live here (see ci PIPE-02).
+# to the same repo, so the login + push must live here (see ai-kit PIPE-02).
 # Trust policy on nuget.org: owner jirikostiha, this repo, workflow nuget-publish.yml,
 # environment production.
 
