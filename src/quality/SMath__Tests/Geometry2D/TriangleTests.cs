@@ -232,4 +232,16 @@ public class TriangleTests
         Assert.Equal(6d, Triangle.Right.Region.Area.FromCathetuses(3d, 4d), 6);
         Assert.Equal(6d, Triangle.Right.Region.Area.FromHypotenuse(5d, 2.4d), 6);
     }
+
+    [Theory]
+    [InlineData(100.01f, 99.995f, 0.025f)]
+    [InlineData(99.995f, 0.025f, 100.01f)]
+    [InlineData(0.025f, 100.01f, 99.995f)]
+    public void Region_AreaFromEdges_OfANeedle_KeepsThePrecision(float a, float b, float c)
+    {
+        // the double evaluation of the very same edges is exact at the precision of float
+        var expected = Triangle.Region.Area.FromEdges((double)a, b, c);
+
+        Assert.Equal(1d, Triangle.Region.Area.FromEdges(a, b, c) / expected, 1e-6);
+    }
 }

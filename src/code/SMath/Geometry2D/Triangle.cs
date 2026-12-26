@@ -141,12 +141,27 @@ public static class Triangle
         /// <remarks><a href="https://en.wikipedia.org/wiki/Area_of_a_triangle">Wikipedia</a></remarks>
         public static class Area
         {
-            /// <summary>Area of a triangle by Heron's formula.</summary>
+            /// <summary> Area of a triangle by Heron's formula. </summary>
+            /// <remarks>
+            /// Evaluated in Kahan's form, the textbook one loses the precision for a needle triangle.
+            /// <a href="https://en.wikipedia.org/wiki/Heron%27s_formula#Numerical_stability">Wikipedia</a>
+            /// </remarks>
             public static N FromEdges<N>(N a, N b, N c)
                 where N : IRootFunctions<N>
             {
-                var semiperimeter = Semiperimeter.FromEdges(a, b, c);
-                return N.Sqrt(semiperimeter * (semiperimeter - a) * (semiperimeter - b) * (semiperimeter - c));
+                // the edges in descending order, the form is stable only with the parentheses as they are
+                var larger = N.MaxMagnitude(a, b);
+                var smaller = N.MinMagnitude(a, b);
+                var longest = N.MaxMagnitude(larger, c);
+                var middle = N.MaxMagnitude(smaller, N.MinMagnitude(larger, c));
+                var shortest = N.MinMagnitude(smaller, c);
+
+                // each factor is halved on its own, which keeps the range of the textbook form
+                var half = N.One / N.CreateChecked(2);
+                return N.Sqrt((longest + (middle + shortest)) * half
+                    * ((shortest - (longest - middle)) * half)
+                    * ((shortest + (longest - middle)) * half)
+                    * ((longest + (middle - shortest)) * half));
             }
 
             /// <summary>Area of a triangle by base and height.</summary>
