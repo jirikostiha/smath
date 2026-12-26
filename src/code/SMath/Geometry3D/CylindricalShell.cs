@@ -3,7 +3,7 @@ using System.Numerics;
 namespace SMath.Geometry3D;
 
 /// <summary>Cylindrical shell, a thick-walled tube: a right circular cylinder with a coaxial cylindrical hole through it.</summary>
-/// <remarks><a href="https://en.wikipedia.org/wiki/Cylinder#Cylindrical_shells">Wikipedia</a></remarks>
+/// <remarks><a href="https://en.wikipedia.org/wiki/Cylinder#Right_circular_hollow_cylinder_(cylindrical_shell)">Wikipedia</a></remarks>
 public static class CylindricalShell
 {
     /// <summary>Thickness of the wall of a cylindrical shell.</summary>

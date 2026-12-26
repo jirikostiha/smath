@@ -5,7 +5,7 @@ namespace SMath.Functions1;
 /// <summary>Cotangent function.</summary>
 /// <remarks>
 /// Function is not continuous. It has vertical asymptotes at k*pi, where k is an integer.
-/// <a href="https://en.wikipedia.org/wiki/Trigonometric_functions#Cotangent">Wikipedia</a>
+/// <a href="https://en.wikipedia.org/wiki/Trigonometric_functions">Wikipedia</a>
 /// </remarks>
 public class Cotangent : IMathFunction, ISingleDomain, ISingleImage
 {

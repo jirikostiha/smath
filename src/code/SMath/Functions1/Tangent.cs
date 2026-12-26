@@ -5,7 +5,7 @@ namespace SMath.Functions1;
 /// <summary>Tangent function.</summary>
 /// <remarks>
 /// Function is not continuous. It has vertical asymptotes at pi/2 + k*pi, where k is an integer.
-/// <a href="https://en.wikipedia.org/wiki/Trigonometric_functions#Tangent">Wikipedia</a>
+/// <a href="https://en.wikipedia.org/wiki/Trigonometric_functions">Wikipedia</a>
 /// </remarks>
 public class Tangent : IMathFunction, ISingleDomain, ISingleImage
 {
