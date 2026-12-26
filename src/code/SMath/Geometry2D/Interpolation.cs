@@ -75,7 +75,7 @@ public static class Interpolation
                 var nextSecant = Secant(x, y, i);
 
                 // a turning point gets a flat tangent, which is what keeps the curve from overshooting
-                if (secant * nextSecant <= N.Zero)
+                if (AreNotOfSameSign(secant, nextSecant))
                 {
                     slopes[i] = N.Zero;
                 }
@@ -140,16 +140,21 @@ public static class Interpolation
             where N : IFloatingPoint<N>
             => (y[index + 1] - y[index]) / (x[index + 1] - x[index]);
 
+        // the sign of the product, which would underflow to zero for small slopes
+        private static bool AreNotOfSameSign<N>(N slope1, N slope2)
+            where N : IFloatingPoint<N>
+            => (slope1 <= N.Zero && slope2 >= N.Zero) || (slope1 >= N.Zero && slope2 <= N.Zero);
+
         // three point estimate at an end, kept from reversing the direction or overshooting the nearest secant
         private static N EndSlope<N>(N width, N nextWidth, N secant, N nextSecant)
             where N : IFloatingPoint<N>
         {
             var three = N.CreateChecked(3);
             var slope = ((((N.One + N.One) * width) + nextWidth) * secant - (width * nextSecant)) / (width + nextWidth);
-            if (slope * secant <= N.Zero)
+            if (AreNotOfSameSign(slope, secant))
                 return N.Zero;
 
-            return secant * nextSecant <= N.Zero && N.Abs(slope) > three * N.Abs(secant)
+            return AreNotOfSameSign(secant, nextSecant) && N.Abs(slope) > three * N.Abs(secant)
                 ? three * secant
                 : slope;
         }

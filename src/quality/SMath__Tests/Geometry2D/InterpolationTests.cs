@@ -233,4 +233,17 @@ public class InterpolationTests
     [InlineData(double.NaN, double.NaN)]
     public void MonotoneCubicEval_OutsideThePoints_ContinuesAsAStraightLine(double value, double expected)
         => Assert.Equal(expected, MonotoneCurve([0d, 1d], [0d, 2d])(value), Tolerance);
+
+    [Fact]
+    public void MonotoneCubicSlopes_OfSmallOrdinates_AreNotFlat()
+    {
+        // the product of two secants underflows to zero here
+        const float slope = 1e-25f;
+        float[] x = [0f, 1f, 2f, 3f];
+        var slopes = new float[x.Length];
+
+        Interpolation.MonotoneCubic.Slopes<float>(x, [.. x.Select(value => value * slope)], slopes);
+
+        Assert.All(slopes, value => Assert.Equal(1d, value / slope, 1e-5));
+    }
 }
