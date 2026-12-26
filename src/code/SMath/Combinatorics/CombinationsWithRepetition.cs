@@ -29,39 +29,5 @@ public static class CombinationsWithRepetition
     /// <remarks> Every multiset is a newly allocated array. </remarks>
     public static IEnumerable<NInt[]> Tuples<NInt>(NInt n, NInt k)
         where NInt : IBinaryInteger<NInt>
-    {
-        if (k == NInt.Zero && !NInt.IsNegative(n))
-        {
-            yield return []; // the only selection of nothing
-            yield break;
-        }
-
-        if (n <= NInt.Zero || k <= NInt.Zero)
-            yield break;
-
-        int size = int.CreateChecked(k);
-        int lastIndex = int.CreateChecked(n) - 1;
-        var indices = new int[size];
-
-        while (true)
-        {
-            var tuple = new NInt[size];
-            for (int i = 0; i < size; i++)
-                tuple[i] = NInt.CreateChecked(indices[i]);
-
-            yield return tuple;
-
-            // advance the rightmost index which has not reached its maximum yet
-            int pivot = size - 1;
-            while (pivot >= 0 && indices[pivot] == lastIndex)
-                pivot--;
-
-            if (pivot < 0)
-                yield break;
-
-            indices[pivot]++;
-            for (int i = pivot + 1; i < size; i++)
-                indices[i] = indices[pivot];
-        }
-    }
+        => RepetitionTuples.Enumerate(n, k, ascending: true);
 }
