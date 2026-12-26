@@ -27,18 +27,8 @@ public static class HammingDistance
         using (var enumerator1 = sequence1.GetEnumerator())
         using (var enumerator2 = sequence2.GetEnumerator())
         {
-            while (true)
+            while (enumerator1.MoveNextWith(enumerator2))
             {
-                var moved1 = enumerator1.MoveNext();
-                var moved2 = enumerator2.MoveNext();
-
-                // one sequence ran out sooner than the other
-                if (moved1 != moved2)
-                    throw new ArgumentException("Inconsistent length of sequences.");
-
-                if (!moved1)
-                    break;
-
                 if (!comparer.Equals(enumerator1.Current, enumerator2.Current))
                     distance++;
             }

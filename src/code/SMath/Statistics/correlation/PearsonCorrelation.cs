@@ -26,30 +26,7 @@ public static class PearsonCorrelation
 
     internal static double Evaluate<N>(IEnumerable<N> aSequence, IEnumerable<N> bSequence)
         where N : INumberBase<N>
-    {
-        var accumulator = default(CoMomentAccumulator);
-
-        using var aEnumerator = aSequence.GetEnumerator();
-        using var bEnumerator = bSequence.GetEnumerator();
-
-        while (true)
-        {
-            var aMoved = aEnumerator.MoveNext();
-            var bMoved = bEnumerator.MoveNext();
-
-            if (aMoved != bMoved)
-                throw new ArgumentException("Inconsistent length of sequences.");
-
-            if (!aMoved)
-                break;
-
-            accumulator.Add(
-                double.CreateChecked(aEnumerator.Current),
-                double.CreateChecked(bEnumerator.Current));
-        }
-
-        return accumulator.PearsonCoefficient;
-    }
+        => CoMomentAccumulator.FromPairs(aSequence, bSequence).PearsonCoefficient;
 
     public static double Eval<N>(ReadOnlySpan<N> aSequence, ReadOnlySpan<N> bSequence)
         where N : INumberBase<N>
@@ -57,11 +34,7 @@ public static class PearsonCorrelation
         if (aSequence.Length != bSequence.Length)
             throw new ArgumentException("Inconsistent length of sequences.");
 
-        var accumulator = default(CoMomentAccumulator);
-        for (int i = 0; i < aSequence.Length; i++)
-            accumulator.Add(double.CreateChecked(aSequence[i]), double.CreateChecked(bSequence[i]));
-
-        return accumulator.PearsonCoefficient;
+        return CoMomentAccumulator.FromPairs(aSequence, bSequence).PearsonCoefficient;
     }
 
     /// <summary>Pearson product-moment correlation coefficient with edge clamping on the shifted sequence.</summary>

@@ -31,29 +31,7 @@ public static class Covariance
     internal static double Evaluate<N>(IEnumerable<N> aSequence, IEnumerable<N> bSequence, out long count)
         where N : INumberBase<N>
     {
-        var accumulator = default(CoMomentAccumulator);
-
-        using (var aEnumerator = aSequence.GetEnumerator())
-        using (var bEnumerator = bSequence.GetEnumerator())
-        {
-            while (true)
-            {
-                var aMoved = aEnumerator.MoveNext();
-                var bMoved = bEnumerator.MoveNext();
-
-                // one sequence ran out sooner than the other
-                if (aMoved != bMoved)
-                    throw new ArgumentException("Inconsistent length of sequences.");
-
-                if (!aMoved)
-                    break;
-
-                accumulator.Add(
-                    double.CreateChecked(aEnumerator.Current),
-                    double.CreateChecked(bEnumerator.Current));
-            }
-        }
-
+        var accumulator = CoMomentAccumulator.FromPairs(aSequence, bSequence);
         count = accumulator.Count;
         return accumulator.SampleCovariance;
     }
@@ -64,10 +42,6 @@ public static class Covariance
         if (aSequence.Length != bSequence.Length)
             throw new ArgumentException("Inconsistent length of sequences.");
 
-        var accumulator = default(CoMomentAccumulator);
-        for (int i = 0; i < aSequence.Length; i++)
-            accumulator.Add(double.CreateChecked(aSequence[i]), double.CreateChecked(bSequence[i]));
-
-        return accumulator.SampleCovariance;
+        return CoMomentAccumulator.FromPairs(aSequence, bSequence).SampleCovariance;
     }
 }

@@ -13,7 +13,7 @@ public static class KendallCorrelation
 {
     public static double Eval<N>(IEnumerable<N> aSequence, IEnumerable<N> bSequence)
         where N : INumberBase<N>
-        => Evaluate(ToDoubles(aSequence), ToDoubles(bSequence));
+        => Evaluate(aSequence.ToDoubles(), bSequence.ToDoubles());
 
     public static double Eval<N>(ICollection<N> aSequence, ICollection<N> bSequence)
         where N : INumberBase<N>
@@ -21,7 +21,7 @@ public static class KendallCorrelation
         if (aSequence.Count != bSequence.Count)
             throw new ArgumentException("Inconsistent length of sequences.");
 
-        return Evaluate(ToDoubles(aSequence), ToDoubles(bSequence));
+        return Evaluate(aSequence.ToDoubles(), bSequence.ToDoubles());
     }
 
     public static double Eval<N>(ReadOnlySpan<N> aSequence, ReadOnlySpan<N> bSequence)
@@ -30,7 +30,7 @@ public static class KendallCorrelation
         if (aSequence.Length != bSequence.Length)
             throw new ArgumentException("Inconsistent length of sequences.");
 
-        return Evaluate(ToDoubles(aSequence), ToDoubles(bSequence));
+        return Evaluate(aSequence.ToDoubles(), bSequence.ToDoubles());
     }
 
     internal static double Evaluate(double[] aValues, double[] bValues)
@@ -122,35 +122,5 @@ public static class KendallCorrelation
         }
 
         return inversions;
-    }
-
-    private static double[] ToDoubles<N>(IEnumerable<N> sequence)
-        where N : INumberBase<N>
-    {
-        if (sequence is ICollection<N> collection)
-        {
-            var buffer = new double[collection.Count];
-            var index = 0;
-            foreach (var value in sequence)
-                buffer[index++] = double.CreateChecked(value);
-
-            return buffer;
-        }
-
-        var list = new List<double>();
-        foreach (var value in sequence)
-            list.Add(double.CreateChecked(value));
-
-        return list.ToArray();
-    }
-
-    private static double[] ToDoubles<N>(ReadOnlySpan<N> sequence)
-        where N : INumberBase<N>
-    {
-        var buffer = new double[sequence.Length];
-        for (int i = 0; i < sequence.Length; i++)
-            buffer[i] = double.CreateChecked(sequence[i]);
-
-        return buffer;
     }
 }

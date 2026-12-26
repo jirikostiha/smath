@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace SMath.Statistics;
 
 /// <summary>Running means, second moments and co-moment of paired values (Welford's online update).</summary>
@@ -29,6 +31,37 @@ internal struct CoMomentAccumulator
         _momentA += deltaA * (a - _meanA);
         _momentB += deltaB * (b - _meanB);
         _coMoment += deltaA * (b - _meanB);
+    }
+
+    /// <summary> Moments of the pairs of two sequences. </summary>
+    /// <exception cref="ArgumentException"> Sequences are not of the same length. </exception>
+    public static CoMomentAccumulator FromPairs<N>(IEnumerable<N> aSequence, IEnumerable<N> bSequence)
+        where N : INumberBase<N>
+    {
+        var accumulator = default(CoMomentAccumulator);
+
+        using var aEnumerator = aSequence.GetEnumerator();
+        using var bEnumerator = bSequence.GetEnumerator();
+
+        while (aEnumerator.MoveNextWith(bEnumerator))
+        {
+            accumulator.Add(
+                double.CreateChecked(aEnumerator.Current),
+                double.CreateChecked(bEnumerator.Current));
+        }
+
+        return accumulator;
+    }
+
+    /// <summary> Moments of the pairs of two sequences, whose lengths the caller has checked. </summary>
+    public static CoMomentAccumulator FromPairs<N>(ReadOnlySpan<N> aSequence, ReadOnlySpan<N> bSequence)
+        where N : INumberBase<N>
+    {
+        var accumulator = default(CoMomentAccumulator);
+        for (int i = 0; i < aSequence.Length; i++)
+            accumulator.Add(double.CreateChecked(aSequence[i]), double.CreateChecked(bSequence[i]));
+
+        return accumulator;
     }
 
     /// <summary> Sample covariance, undefined for less than two pairs. </summary>
