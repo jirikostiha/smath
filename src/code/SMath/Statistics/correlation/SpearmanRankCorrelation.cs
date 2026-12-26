@@ -42,7 +42,7 @@ public static class SpearmanRankCorrelation
         return PearsonCorrelation.Eval<double>(new ReadOnlySpan<double>(aRanks), new ReadOnlySpan<double>(bRanks));
     }
 
-    /// <summary>Fractional ranks of the values, tied values share the average of the positions they span.</summary>
+    /// <summary>Fractional ranks of the values, tied values share the average of the positions they span. Sorts the values.</summary>
     private static double[] Ranks(double[] values)
     {
         var n = values.Length;
@@ -50,7 +50,7 @@ public static class SpearmanRankCorrelation
         for (int i = 0; i < n; i++)
             order[i] = i;
 
-        Array.Sort(order, (x, y) => values[x].CompareTo(values[y]));
+        Array.Sort(values, order);
 
         var ranks = new double[n];
         var i2 = 0;
@@ -58,7 +58,7 @@ public static class SpearmanRankCorrelation
         {
             var j = i2;
             // the instance overload takes a double, the static one would box both operands
-            while (j + 1 < n && values[order[j + 1]].Equals(values[order[i2]]))
+            while (j + 1 < n && values[j + 1].Equals(values[i2]))
                 j++;
 
             // tied elements share the average of their 1-based positions
