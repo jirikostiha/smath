@@ -510,4 +510,59 @@ public class Point3CoordinatesTests
         Assert.Throws<ArgumentException>(() => Point3.CoordinatesUpToManhattanDistance(center, distance, new (sbyte X, sbyte Y, sbyte Z)[1_560]));
         Assert.Throws<ArgumentException>(() => Point3.CoordinatesUpToChebyshevDistance((0L, 0L, 0L), long.MaxValue, new (long X, long Y, long Z)[1]));
     }
+
+    [Theory]
+    [InlineData(4u, 4u, 4u, 2u, 3u)]
+    [InlineData(4u, 5u, 6u, 1u, 4u)]
+    public void CoordinatesInChebyshevDistanceRange_OfUnsignedNumbers_LeavesOutTheGap(uint x, uint y, uint z, uint min, uint max)
+    {
+        (uint X, uint Y, uint Z)[] expected = [.. UnsignedBox(12u).Where(point => IsInChebyshevRange(point, (x, y, z), min, max))];
+        var buffer = new (uint X, uint Y, uint Z)[1_000];
+        var count = Point3.CoordinatesInChebyshevDistanceRange((x, y, z), min, max, buffer);
+
+        Assert.Equal(expected, Point3.CoordinatesInChebyshevDistanceRange((x, y, z), min, max).Order());
+        Assert.Equal(expected, buffer.Take(count).Order());
+        Assert.Equal(expected, Point3.CoordinatesInChebyshevDistanceRange((x, y, z), min, max, (0u, 0u, 0u), (12u, 12u, 12u)).Order());
+    }
+
+    [Theory]
+    [InlineData(1u, 1u, 1u, 0u, 2u)]
+    [InlineData(1u, 1u, 1u, 2u, 3u)]
+    [InlineData(0u, 3u, 2u, 1u, 4u)]
+    [InlineData(3u, 0u, 5u, 4u, 4u)]
+    [InlineData(2u, 2u, 2u, 3u, 5u)]
+    public void ChebyshevCoordinatesInLimits_OfUnsignedCenterNearZero_AreComplete(uint x, uint y, uint z, uint min, uint max)
+    {
+        (uint X, uint Y, uint Z) top = (6u, 6u, 6u);
+
+        Assert.Equal(
+            UnsignedBox(6u).Where(point => IsInChebyshevRange(point, (x, y, z), min, max)),
+            Point3.CoordinatesInChebyshevDistanceRange((x, y, z), min, max, (0u, 0u, 0u), top).Order());
+        Assert.Equal(
+            UnsignedBox(6u).Where(point => IsInChebyshevRange(point, (x, y, z), 0u, max)),
+            Point3.CoordinatesUpToChebyshevDistance((x, y, z), max, (0u, 0u, 0u), top).Order());
+        Assert.Equal(
+            UnsignedBox(6u).Where(point => IsInChebyshevRange(point, (x, y, z), max, max)),
+            Point3.CoordinatesAtChebyshevDistance((x, y, z), max, (0u, 0u, 0u), top).Order());
+    }
+
+    private static IEnumerable<(uint X, uint Y, uint Z)> UnsignedBox(uint top)
+    {
+        for (var x = 0u; x <= top; x++)
+        {
+            for (var y = 0u; y <= top; y++)
+            {
+                for (var z = 0u; z <= top; z++)
+                    yield return (x, y, z);
+            }
+        }
+    }
+
+    private static bool IsInChebyshevRange((uint X, uint Y, uint Z) point, (uint X, uint Y, uint Z) center, uint min, uint max)
+    {
+        var distance = Math.Max(
+            Math.Max(Math.Abs((long)point.X - center.X), Math.Abs((long)point.Y - center.Y)),
+            Math.Abs((long)point.Z - center.Z));
+        return distance >= min && distance <= max;
+    }
 }

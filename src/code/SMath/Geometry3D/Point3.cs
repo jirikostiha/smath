@@ -452,21 +452,20 @@ public static class Point3
         var maxX = center.X + distance;
         var minY = center.Y - distance;
         var maxY = center.Y + distance;
-        var minZ = center.Z - distance;
         var maxZ = center.Z + distance;
 
         // horizontal edges carry the corners, vertical edges are emitted without them
-        var edgeMinX = NInt.Max(minX, bottomLimit.X);
+        var edgeMinX = Point2.LowerEnd(center.X, distance, bottomLimit.X);
         var edgeMaxX = NInt.Min(maxX, topLimit.X);
-        var edgeMinY = NInt.Max(minY + NInt.One, bottomLimit.Y);
+        var edgeMinY = Point2.LowerEnd(center.Y, distance - NInt.One, bottomLimit.Y);
         var edgeMaxY = NInt.Min(maxY - NInt.One, topLimit.Y);
-        var capMinY = NInt.Max(minY, bottomLimit.Y);
+        var capMinY = Point2.LowerEnd(center.Y, distance, bottomLimit.Y);
         var capMaxY = NInt.Min(maxY, topLimit.Y);
 
         var lastZ = NInt.Min(maxZ, topLimit.Z);
-        for (var z = NInt.Max(minZ, bottomLimit.Z); z <= lastZ; z++)
+        for (var z = Point2.LowerEnd(center.Z, distance, bottomLimit.Z); z <= lastZ; z++)
         {
-            if (z == minZ || z == maxZ)
+            if (Point2.AbsDifference(z, center.Z) == distance)
             {
                 for (var x = edgeMinX; x <= edgeMaxX; x++)
                 {
@@ -476,8 +475,8 @@ public static class Point3
             }
             else
             {
-                // bottom edge
-                if (minY >= bottomLimit.Y && minY <= topLimit.Y)
+                // bottom edge, which an unsigned type does not have once it lies under its zero
+                if (minY <= center.Y && minY >= bottomLimit.Y && minY <= topLimit.Y)
                 {
                     for (var x = edgeMinX; x <= edgeMaxX; x++)
                         yield return (x, minY, z);
@@ -498,8 +497,8 @@ public static class Point3
                         yield return (x, maxY, z);
                 }
 
-                // left edge
-                if (minX >= bottomLimit.X && minX <= topLimit.X)
+                // left edge, which an unsigned type does not have once it lies under its zero
+                if (minX <= center.X && minX >= bottomLimit.X && minX <= topLimit.X)
                 {
                     // the upper bound check stops the loop once y wraps around below the lowest value of an unsigned type
                     for (var y = edgeMaxY; y >= edgeMinY && y <= edgeMaxY; y--)
@@ -551,11 +550,11 @@ public static class Point3
         if (distance < NInt.Zero)
             yield break;
 
-        var minX = NInt.Max(center.X - distance, bottomLimit.X);
+        var minX = Point2.LowerEnd(center.X, distance, bottomLimit.X);
         var maxX = NInt.Min(center.X + distance, topLimit.X);
-        var minY = NInt.Max(center.Y - distance, bottomLimit.Y);
+        var minY = Point2.LowerEnd(center.Y, distance, bottomLimit.Y);
         var maxY = NInt.Min(center.Y + distance, topLimit.Y);
-        var minZ = NInt.Max(center.Z - distance, bottomLimit.Z);
+        var minZ = Point2.LowerEnd(center.Z, distance, bottomLimit.Z);
         var maxZ = NInt.Min(center.Z + distance, topLimit.Z);
 
         for (var x = minX; x <= maxX; x++)
@@ -597,11 +596,11 @@ public static class Point3
         {
             // once one axis is at or beyond the minimum, the whole slice or row qualifies and
             // not a single coordinate of it needs its distance evaluated
-            var xOutside = NInt.Abs(x - center.X) >= min;
+            var xOutside = Point2.AbsDifference(x, center.X) >= min;
 
             for (var y = minY; y <= maxY; y++)
             {
-                if (xOutside || NInt.Abs(y - center.Y) >= min)
+                if (xOutside || Point2.AbsDifference(y, center.Y) >= min)
                 {
                     for (var z = minZ; z <= maxZ; z++)
                         yield return (x, y, z);
@@ -635,11 +634,11 @@ public static class Point3
 
         var min = NInt.Max(minDistance, NInt.Zero);
 
-        var minX = NInt.Max(center.X - maxDistance, bottomLimit.X);
+        var minX = Point2.LowerEnd(center.X, maxDistance, bottomLimit.X);
         var maxX = NInt.Min(center.X + maxDistance, topLimit.X);
-        var minY = NInt.Max(center.Y - maxDistance, bottomLimit.Y);
+        var minY = Point2.LowerEnd(center.Y, maxDistance, bottomLimit.Y);
         var maxY = NInt.Min(center.Y + maxDistance, topLimit.Y);
-        var minZ = NInt.Max(center.Z - maxDistance, bottomLimit.Z);
+        var minZ = Point2.LowerEnd(center.Z, maxDistance, bottomLimit.Z);
         var maxZ = NInt.Min(center.Z + maxDistance, topLimit.Z);
 
         // the gap of a row that falls inside the minimum is the same for every row,
@@ -647,20 +646,23 @@ public static class Point3
         var gapEnd = NInt.Min(center.Z - min, maxZ);
         var gapStart = NInt.Max(center.Z + min, minZ);
 
+        // an unsigned type has no coordinates below the gap once the gap reaches under its zero
+        var isBelowGap = center.Z - min <= center.Z;
+
         for (var x = minX; x <= maxX; x++)
         {
-            var xOutside = NInt.Abs(x - center.X) >= min;
+            var xOutside = Point2.AbsDifference(x, center.X) >= min;
 
             for (var y = minY; y <= maxY; y++)
             {
-                if (xOutside || NInt.Abs(y - center.Y) >= min)
+                if (xOutside || Point2.AbsDifference(y, center.Y) >= min)
                 {
                     for (var z = minZ; z <= maxZ; z++)
                         yield return (x, y, z);
                 }
                 else
                 {
-                    for (var z = minZ; z <= gapEnd; z++)
+                    for (var z = minZ; isBelowGap && z <= gapEnd; z++)
                         yield return (x, y, z);
 
                     for (var z = gapStart; z <= maxZ; z++)
@@ -1022,11 +1024,11 @@ public static class Point3
         var count = 0;
         for (var x = minX; x <= maxX; x++)
         {
-            var xOutside = NInt.Abs(x - center.X) >= min;
+            var xOutside = Point2.AbsDifference(x, center.X) >= min;
 
             for (var y = minY; y <= maxY; y++)
             {
-                if (xOutside || NInt.Abs(y - center.Y) >= min)
+                if (xOutside || Point2.AbsDifference(y, center.Y) >= min)
                 {
                     for (var z = minZ; z <= maxZ; z++)
                         destination[count++] = (x, y, z);

@@ -296,4 +296,55 @@ public class Point2Tests
     [Fact]
     public void CoordinatesInChebyshevDistanceRange_OfUnsignedNumbersFromZero_FillsTheExactBuffer()
         => Assert.Equal(9, Point2.CoordinatesInChebyshevDistanceRange((5u, 5u), 0u, 1u, new (uint X, uint Y)[9]));
+
+    [Theory]
+    [InlineData(5u, 5u, 2u, 3u)]
+    [InlineData(5u, 5u, 1u, 5u)]
+    [InlineData(3u, 4u, 0u, 2u)]
+    public void CoordinatesInChebyshevDistanceRange_OfUnsignedNumbers_LeavesOutTheGap(uint x, uint y, uint min, uint max)
+    {
+        (uint X, uint Y)[] expected = [.. Box(12u).Where(point => IsInChebyshevRange(point, (x, y), min, max))];
+        var buffer = new (uint X, uint Y)[200];
+        var count = Point2.CoordinatesInChebyshevDistanceRange((x, y), min, max, buffer);
+
+        Assert.Equal(expected, Point2.CoordinatesInChebyshevDistanceRange((x, y), min, max).Order());
+        Assert.Equal(expected, buffer.Take(count).Order());
+        Assert.Equal(expected, Point2.CoordinatesInChebyshevDistanceRange((x, y), min, max, (0u, 0u), (12u, 12u)).Order());
+    }
+
+    [Theory]
+    [InlineData(1u, 1u, 0u, 2u)]
+    [InlineData(1u, 1u, 2u, 3u)]
+    [InlineData(0u, 3u, 1u, 4u)]
+    [InlineData(3u, 0u, 4u, 4u)]
+    [InlineData(2u, 2u, 3u, 5u)]
+    public void ChebyshevCoordinatesInLimits_OfUnsignedCenterNearZero_AreComplete(uint x, uint y, uint min, uint max)
+    {
+        (uint X, uint Y) top = (6u, 6u);
+
+        Assert.Equal(
+            Box(6u).Where(point => IsInChebyshevRange(point, (x, y), min, max)),
+            Point2.CoordinatesInChebyshevDistanceRange((x, y), min, max, (0u, 0u), top).Order());
+        Assert.Equal(
+            Box(6u).Where(point => IsInChebyshevRange(point, (x, y), 0u, max)),
+            Point2.CoordinatesUpToChebyshevDistance((x, y), max, (0u, 0u), top).Order());
+        Assert.Equal(
+            Box(6u).Where(point => IsInChebyshevRange(point, (x, y), max, max)),
+            Point2.CoordinatesAtChebyshevDistance((x, y), max, (0u, 0u), top).Order());
+    }
+
+    private static IEnumerable<(uint X, uint Y)> Box(uint top)
+    {
+        for (var x = 0u; x <= top; x++)
+        {
+            for (var y = 0u; y <= top; y++)
+                yield return (x, y);
+        }
+    }
+
+    private static bool IsInChebyshevRange((uint X, uint Y) point, (uint X, uint Y) center, uint min, uint max)
+    {
+        var distance = Math.Max(Math.Abs((long)point.X - center.X), Math.Abs((long)point.Y - center.Y));
+        return distance >= min && distance <= max;
+    }
 }
