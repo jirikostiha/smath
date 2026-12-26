@@ -31,7 +31,7 @@ public static class CramerCorrelation
         if (aSequence.Length != bSequence.Length)
             throw new ArgumentException("Inconsistent length of sequences.");
 
-        return Evaluate(ToArray(aSequence), ToArray(bSequence));
+        return Evaluate(aSequence.ToArray(), bSequence.ToArray());
     }
 
     internal static double Evaluate<N>(N[] aValues, N[] bValues)
@@ -87,24 +87,7 @@ public static class CramerCorrelation
         return double.Min(double.Sqrt(chiSquared / ((double)n * minDimension)), 1d);
     }
 
+    // the values are only read, so an array is not copied
     private static N[] ToArray<N>(IEnumerable<N> sequence)
-        where N : INumberBase<N>
-    {
-        if (sequence is N[] array)
-            return array;
-
-        if (sequence is ICollection<N> collection)
-        {
-            var buffer = new N[collection.Count];
-            collection.CopyTo(buffer, 0);
-            return buffer;
-        }
-
-        var list = new List<N>(sequence);
-        return list.ToArray();
-    }
-
-    private static N[] ToArray<N>(ReadOnlySpan<N> sequence)
-        where N : INumberBase<N>
-        => sequence.ToArray();
+        => sequence as N[] ?? sequence.ToArray();
 }
