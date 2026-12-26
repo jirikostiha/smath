@@ -22,4 +22,17 @@ public class PearsonAutoCorrelationTest
         Assert.Equal(-0.378, correlations.ElementAt(3).Coef, 4);
         Assert.Equal(-0.7206, correlations.ElementAt(4).Coef, 4);
     }
+
+    [Theory]
+    [InlineData(int.MinValue)]
+    [InlineData(int.MaxValue)]
+    public void Eval_LagBeyondLength_IsNaN(int lag)
+    {
+        int[] sequence = [1, 2, 3, 4, 0];
+        var coefficients = new double[1];
+        PearsonCorrelation.Auto.Eval<int, int>(sequence, [lag], coefficients);
+
+        Assert.Equal(double.NaN, Assert.Single(PearsonCorrelation.Auto.Eval(sequence, new[] { lag })).Coef);
+        Assert.Equal(double.NaN, coefficients[0]);
+    }
 }

@@ -174,36 +174,13 @@ public static class PearsonCorrelation
         public static IEnumerable<(NInt Lag, double Coef)> Eval<N, NInt>(IList<N> sequence, IEnumerable<NInt> lags)
             where N : INumberBase<N>
             where NInt : IBinaryInteger<NInt>
-        {
-            foreach (var lag in lags)
-            {
-                if (lag >= NInt.Zero)
-                {
-                    yield return (
-                        lag,
-                        PearsonCorrelation.Eval(
-                            sequence.Take(sequence.Count - int.CreateChecked(lag)),
-                            sequence.Skip(int.CreateChecked(lag))));
-                }
-                else
-                {
-                    yield return (
-                        lag,
-                        PearsonCorrelation.Eval(
-                            sequence.Skip(int.Abs(int.CreateChecked(lag))),
-                            sequence.Take(sequence.Count - int.Abs(int.CreateChecked(lag)))));
-                }
-            }
-        }
+            => Cross.Eval(sequence, sequence, lags);
 
         /// <summary>Auto-correlation using the product-moment formula with edge clamping.</summary>
         public static IEnumerable<(NInt Lag, double Coef)> EvalPerf<N, NInt>(IList<N> sequence, IEnumerable<NInt> lags)
             where N : INumberBase<N>
             where NInt : IBinaryInteger<NInt>
-        {
-            foreach (var lag in lags)
-                yield return (lag, PearsonCorrelation.EvalPerf(sequence, sequence, lag));
-        }
+            => Cross.EvalPerf(sequence, sequence, lags);
 
         /// <summary>
         /// Allocation free auto-correlation. Coefficients are written into <paramref name="destination"/>
