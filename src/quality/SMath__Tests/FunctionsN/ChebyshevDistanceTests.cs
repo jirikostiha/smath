@@ -61,6 +61,16 @@ public class ChebyshevDistanceTests
     }
 
     [Fact]
+    public void Eval_TwoPoints_Unsigned()
+    {
+        uint[] lower = [1u, 5u];
+        uint[] higher = [3u, 4u];
+
+        Assert.Equal(2u, ChebyshevDistance.Eval<uint>(lower, higher.AsSpan()));
+        Assert.Equal(2u, ChebyshevDistance.Eval(lower.AsEnumerable(), higher.AsEnumerable()));
+    }
+
+    [Fact]
     public void Eval_InconsistentLengthThrows()
     {
         Assert.Throws<ArgumentException>(() =>

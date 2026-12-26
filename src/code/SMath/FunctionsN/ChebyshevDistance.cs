@@ -1,4 +1,5 @@
 using System.Numerics;
+using SMath.Geometry2D;
 
 namespace SMath.FunctionsN;
 
@@ -47,7 +48,7 @@ public static class ChebyshevDistance
         using (var enumerator2 = point2.GetEnumerator())
         {
             while (enumerator1.MoveNextWith(enumerator2))
-                maximum = N.Max(maximum, N.Abs(enumerator1.Current - enumerator2.Current));
+                maximum = N.Max(maximum, Point2.AbsDifference(enumerator1.Current, enumerator2.Current));
         }
 
         return maximum;
@@ -62,7 +63,7 @@ public static class ChebyshevDistance
 
         var maximum = N.Zero;
         for (int i = 0; i < point1.Length; i++)
-            maximum = N.Max(maximum, N.Abs(point1[i] - point2[i]));
+            maximum = N.Max(maximum, Point2.AbsDifference(point1[i], point2[i]));
 
         return maximum;
     }
