@@ -189,8 +189,7 @@ public static class Triangle
             /// <summary>Area of a triangle by the coordinates of its vertices.</summary>
             public static N FromVertices<N>((N X, N Y) vertex1, (N X, N Y) vertex2, (N X, N Y) vertex3)
                 where N : INumberBase<N>
-                => N.Abs(((vertex2.X - vertex1.X) * (vertex3.Y - vertex1.Y))
-                    - ((vertex3.X - vertex1.X) * (vertex2.Y - vertex1.Y))) / N.CreateChecked(2);
+                => N.Abs(SignedArea.FromVertices(vertex1, vertex2, vertex3));
         }
     }
 

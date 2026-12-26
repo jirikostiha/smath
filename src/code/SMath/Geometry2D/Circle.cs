@@ -434,7 +434,7 @@ public static class Circle
         {
             public static N FromAngle<N>(N radius, N angle)
                 where N : IFloatingPoint<N>, ITrigonometricFunctions<N>
-                => radius * N.Cos(angle / N.CreateTruncating(2));
+                => Segment.Apothem.FromAngle(radius, angle);
         }
     }
 
