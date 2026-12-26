@@ -16,6 +16,7 @@ public static class Histogram
     /// One bin more than there are bounds. The trailing bin collects everything at or above
     /// the last bound, it is not upper bounded and its <c>Bound</c> carries no meaning.
     /// </returns>
+    /// <exception cref="OverflowException"> A count does not fit into the type. </exception>
     public static (N Bound, NInt Count)[] GetExclusive<N, NInt>(IEnumerable<N> numbers, IList<N> bounds)
         where N : INumberBase<N>, IComparisonOperators<N, N, bool>
         where NInt : IBinaryInteger<NInt>
@@ -31,6 +32,7 @@ public static class Histogram
     /// One bin more than there are bounds. The trailing bin collects everything above
     /// the last bound, it is not upper bounded and its <c>Bound</c> carries no meaning.
     /// </returns>
+    /// <exception cref="OverflowException"> A count does not fit into the type. </exception>
     public static (N Bound, NInt Count)[] GetInclusive<N, NInt>(IEnumerable<N> numbers, IList<N> bounds)
         where N : INumberBase<N>, IComparisonOperators<N, N, bool>
         where NInt : IBinaryInteger<NInt>
@@ -46,6 +48,7 @@ public static class Histogram
     /// One bin more than there are bounds. The trailing bin collects everything at or above
     /// the last bound, it is not upper bounded and its <c>Bound</c> carries no meaning.
     /// </returns>
+    /// <exception cref="OverflowException"> A count does not fit into the type. </exception>
     public static (N Bound, NInt Count)[] GetExclusive<N, NInt>(ReadOnlySpan<N> numbers, ReadOnlySpan<N> bounds)
         where N : INumberBase<N>, IComparisonOperators<N, N, bool>
         where NInt : IBinaryInteger<NInt>
@@ -61,6 +64,7 @@ public static class Histogram
     /// One bin more than there are bounds. The trailing bin collects everything above
     /// the last bound, it is not upper bounded and its <c>Bound</c> carries no meaning.
     /// </returns>
+    /// <exception cref="OverflowException"> A count does not fit into the type. </exception>
     public static (N Bound, NInt Count)[] GetInclusive<N, NInt>(ReadOnlySpan<N> numbers, ReadOnlySpan<N> bounds)
         where N : INumberBase<N>, IComparisonOperators<N, N, bool>
         where NInt : IBinaryInteger<NInt>
@@ -75,7 +79,7 @@ public static class Histogram
         var bins = Bins<N, NInt>(keys);
 
         foreach (var number in numbers)
-            bins[BinIndex(number, keys, isInclusive)].Count += NInt.One;
+            checked { bins[BinIndex(number, keys, isInclusive)].Count += NInt.One; }
 
         return bins;
     }
@@ -88,7 +92,7 @@ public static class Histogram
         var bins = Bins<N, NInt>(keys);
 
         foreach (var number in numbers)
-            bins[BinIndex(number, keys, isInclusive)].Count += NInt.One;
+            checked { bins[BinIndex(number, keys, isInclusive)].Count += NInt.One; }
 
         return bins;
     }

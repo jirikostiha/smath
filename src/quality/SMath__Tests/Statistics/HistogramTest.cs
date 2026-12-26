@@ -59,6 +59,18 @@ public class HistogramTest
     public void Get_BoundsOutOfOrder_FirstFittingBound(double[] bounds)
         => AssertFirstFittingBound([double.NaN, double.NegativeInfinity, -0d, 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, double.PositiveInfinity], bounds);
 
+    [Fact]
+    public void Get_CountOverType_Exception()
+    {
+        var numbers = new double[256];
+        double[] bounds = [1];
+
+        Assert.Throws<OverflowException>(() => Histogram.GetExclusive<double, byte>(numbers.AsSpan(), bounds));
+        Assert.Throws<OverflowException>(() => Histogram.GetExclusive<double, byte>(numbers.ToList(), bounds));
+        Assert.Throws<OverflowException>(() => Histogram.GetInclusive<double, byte>(numbers.AsSpan(), bounds));
+        Assert.Throws<OverflowException>(() => Histogram.GetInclusive<double, byte>(numbers.ToList(), bounds));
+    }
+
     private static void AssertFirstFittingBound(double[] numbers, double[] bounds)
     {
         var exclusive = Expected(numbers, bounds, (number, bound) => number < bound);
