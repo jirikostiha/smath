@@ -10,7 +10,7 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
 fi
 
 # src/smath.slnx is a solution in the XML format, which needs 9.0.200 or newer, and
-# Directory.Build.props sets LangVersion to latest, so the SDK also decides the language
+# the projects target net10.0, which needs the SDK of that version
 readonly REQUIRED_MAJOR=10
 
 SUDO=""

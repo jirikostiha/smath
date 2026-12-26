@@ -12,7 +12,8 @@ SMath is a library, its surface is the package boundary, not `src/`.
 2. In `<scratch>/app` keep a `nuget.config` with `<clear />`, the local feed mapped to
    `SMath` (and `SPhysics`) and nuget.org for the rest, and a net8.0 console project with
    `<PackageReference Include="SMath" Version="$(SMathVersion)" />`.
-3. Run `dotnet run -c Release -p:SMathVersion=1.6.0-v<HHmmss>` and check in
+3. Run `dotnet run -c Release -p:SMathVersion=<VersionPrefix>-v<HHmmss>` with the `VersionPrefix`
+   of `product_version.props`, and check in
    `obj/project.assets.json` that the packed version was restored.
 4. Drive the changed public API from `Program.cs`, then probe the edges (zero, NaN,
    int.MinValue, grid boundary, corner cases).
