@@ -100,8 +100,15 @@ public static class Polygon
     /// </summary>
     private static bool CrossesRay<N>((N X, N Y) from, (N X, N Y) to, (N X, N Y) point)
         where N : INumber<N>
-        => (from.Y > point.Y) != (to.Y > point.Y)
-            && point.X < (from.X - to.X) * (point.Y - to.Y) / (from.Y - to.Y) + to.X;
+    {
+        if ((from.Y > point.Y) == (to.Y > point.Y))
+            return false;
+
+        // compared as products, a division would truncate the crossing of integers
+        var pointSide = (point.X - to.X) * (from.Y - to.Y);
+        var crossingSide = (from.X - to.X) * (point.Y - to.Y);
+        return from.Y > to.Y ? pointSide < crossingSide : pointSide > crossingSide;
+    }
 
     /// <summary>Perimeter or outline of a polygon.</summary>
     public static class Perimeter

@@ -321,4 +321,19 @@ public class PolygonTests
         Assert.Equal((offset + 0.5f, offset + 0.5f), Polygon.Region.Centroid.FromVertices(square.AsEnumerable()));
         Assert.Equal((offset + 0.5f, offset + 0.5f), Polygon.Region.Centroid.FromVertices(new ReadOnlySpan<(float X, float Y)>(square)));
     }
+
+    [Theory]
+    [InlineData(3, 1, true)]
+    [InlineData(4, 1, false)]
+    [InlineData(1, 2, true)]
+    [InlineData(-1, 1, false)]
+    public void Contains_OfIntegers_DoesNotTruncateTheCrossing(int x, int y, bool expected)
+    {
+        (int X, int Y)[] triangle = [(0, 0), (10, 3), (0, 3)];
+        (int X, int Y)[] reversed = [.. triangle.Reverse()];
+
+        Assert.Equal(expected, Polygon.Contains(triangle.AsEnumerable(), (x, y)));
+        Assert.Equal(expected, Polygon.Contains(new ReadOnlySpan<(int X, int Y)>(triangle), (x, y)));
+        Assert.Equal(expected, Polygon.Contains(new ReadOnlySpan<(int X, int Y)>(reversed), (x, y)));
+    }
 }
