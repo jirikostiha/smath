@@ -82,4 +82,14 @@ public class EllipseTests
 
         return 4d * sum * delta;
     }
+
+    [Fact]
+    public void Eccentricity_OfANearCircle_KeepsThePrecision()
+    {
+        const float minor = 0.9999f;
+        var expected = Sqrt(1d - ((double)minor * minor));
+
+        Assert.Equal(1d, Ellipse.Eccentricity.FromRadius(1f, minor) / expected, 1e-6);
+        Assert.Equal(1d, Ellipse.LinearEccentricity.FromRadius(1f, minor) / expected, 1e-6);
+    }
 }

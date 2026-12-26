@@ -122,4 +122,14 @@ public class HyperbolaTests
         Assert.True(point.Y < asymptoteY);
         Assert.True(asymptoteY - point.Y < 0.1d);
     }
+
+    [Theory]
+    [InlineData(1.0001f)]
+    [InlineData(-1.0001f)]
+    public void Point_NearTheVertex_KeepsThePrecision(float x)
+    {
+        var expected = Math.Sqrt(((double)x * x) - 1d);
+
+        Assert.Equal(1d, Hyperbola.Point.YFromX(1f, 1f, x) / expected, 1e-6);
+    }
 }

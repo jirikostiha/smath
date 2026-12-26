@@ -12,9 +12,10 @@ public static class Ellipse
     /// <summary>Eccentricity of an ellipse.</summary>
     public static class Eccentricity
     {
+        // the product form keeps the precision for an ellipse close to a circle
         public static N FromRadius<N>(N majorRadius, N minorRadius)
             where N : IRootFunctions<N>
-            => N.Sqrt(N.One - (minorRadius * minorRadius) / (majorRadius * majorRadius));
+            => N.Sqrt((majorRadius - minorRadius) / majorRadius * ((majorRadius + minorRadius) / majorRadius));
     }
 
     /// <summary> Ratio of the minor to the major radius of an ellipse, sqrt(1 - e^2). </summary>
@@ -31,7 +32,7 @@ public static class Ellipse
     {
         public static N FromRadius<N>(N majorRadius, N minorRadius)
             where N : IRootFunctions<N>
-            => N.Sqrt(majorRadius * majorRadius - minorRadius * minorRadius);
+            => PT.Leg(majorRadius, minorRadius);
     }
 
     /// <summary>Parameter of an ellipse.</summary>

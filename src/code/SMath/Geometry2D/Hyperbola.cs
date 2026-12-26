@@ -188,7 +188,8 @@ public static class Hyperbola
         /// </summary>
         public static N YFromX<N>(N majorRadius, N minorRadius, N x)
             where N : IRootFunctions<N>
-            => minorRadius * N.Sqrt((x * x) / (majorRadius * majorRadius) - N.One);
+            // the product form keeps the precision close to the vertex
+            => minorRadius * N.Sqrt((x - majorRadius) / majorRadius * ((x + majorRadius) / majorRadius));
 
         /// <summary>Point on the upper half of a hyperbola from its x coordinate.</summary>
         public static (N X, N Y) FromX<N>(N majorRadius, N minorRadius, N x)

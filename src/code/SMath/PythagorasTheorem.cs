@@ -28,7 +28,8 @@ public static class PT
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static N Leg<N>(N hypotenuse, N otherLeg)
         where N : IRootFunctions<N>
-        => N.Sqrt((hypotenuse * hypotenuse) - (otherLeg * otherLeg));
+        // the product form keeps the precision for a leg close to the hypotenuse
+        => N.Sqrt((hypotenuse - otherLeg) * (hypotenuse + otherLeg));
 
     /// <summary> Calculate length of hypotenuse of a right-angled triangle like object. </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
