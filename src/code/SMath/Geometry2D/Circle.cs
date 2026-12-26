@@ -426,7 +426,7 @@ public static class Circle
         {
             public static N FromAngle<N>(N radius, N angle)
                 where N : IFloatingPoint<N>, ITrigonometricFunctions<N>
-                => radius * (N.One - N.Cos(angle / N.CreateTruncating(2)));
+                => Segment.Sagitta.FromAngle(radius, angle);
         }
 
         /// <summary>Apothem of circle determined by chord.</summary>
@@ -498,7 +498,11 @@ public static class Circle
         {
             public static N FromAngle<N>(N radius, N angle)
                 where N : ITrigonometricFunctions<N>
-                => radius * (N.One - N.Cos(angle / N.CreateTruncating(2)));
+            {
+                // r * (1 - cos(angle / 2)) in the half angle form, which does not cancel for a small angle
+                var sin = N.Sin(angle / N.CreateTruncating(4));
+                return N.CreateTruncating(2) * radius * sin * sin;
+            }
         }
 
         /// <summary>Apothem of a circular segment.</summary>

@@ -120,4 +120,31 @@ public class SphereCapTests
         // The mean spacing of 50 points on a unit sphere is about sqrt(4 pi / 50) = 0.5.
         Assert.True(closest > 0.2d, $"The closest pair is only {closest} apart.");
     }
+
+    [Fact]
+    public void FlatCapFromAngle_KeepsThePrecision()
+    {
+        const float angle = 1e-3f;
+        var expected = (double)angle * angle / 2d;
+
+        Assert.Equal(1d, SphereCap.Height.FromCapAngle(1f, angle) / expected, 1e-5);
+        Assert.Equal(1d, SphereCap.Surface.Area.FromPolarAngle(1f, angle) / (2d * Math.PI * expected), 1e-5);
+    }
+
+    [Fact]
+    public void FlatCap_HeightAndRadius_KeepThePrecision()
+    {
+        const float capRadius = 1e-3f;
+        const float capHeight = 1e-6f;
+
+        Assert.Equal(1d, SphereCap.Height.FromCapRadius(1f, capRadius) / (1d - Math.Sqrt(1d - ((double)capRadius * capRadius))), 1e-6);
+        Assert.Equal(1d, SphereCap.CapRadius.FromCapHeight(1f, capHeight) / Math.Sqrt(capHeight * (2d - capHeight)), 1e-6);
+    }
+
+    [Theory]
+    [InlineData(2d, 2d, 2d)]
+    [InlineData(2d, 0d, 0d)]
+    [InlineData(5d, 3d, 1d)]
+    public void HeightFromCapRadius_KnownCaps(double radius, double capRadius, double expected)
+        => Assert.Equal(expected, SphereCap.Height.FromCapRadius(radius, capRadius), 14);
 }

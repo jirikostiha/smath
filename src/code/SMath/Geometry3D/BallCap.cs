@@ -75,11 +75,7 @@ public static class BallCap
 
             public static N FromPolarAngle<N>(N radius, N polarAngle)
                 where N : IFloatingPointConstants<N>, ITrigonometricFunctions<N>
-            {
-                var cos = N.Cos(polarAngle);
-                var oneMinusCos = N.One - cos;
-                return N.Pi * radius * radius * radius * (N.CreateChecked(2) + cos) * oneMinusCos * oneMinusCos / N.CreateChecked(3);
-            }
+                => FromCapHeight(radius, SphereCap.Height.FromCapAngle(radius, polarAngle));
         }
     }
 }

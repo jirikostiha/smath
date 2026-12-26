@@ -57,11 +57,12 @@ public static class SphereCap
     {
         public static N FromCapRadius<N>(N radius, N capRadius)
             where N : IRootFunctions<N>
-            => radius - N.Sqrt((radius * radius) - (capRadius * capRadius));
+            // r - sqrt(r^2 - a^2) as a quotient, which does not cancel for a flat cap
+            => capRadius == N.Zero ? N.Zero : capRadius * capRadius / (radius + PT.Leg(radius, capRadius));
 
         public static N FromCapAngle<N>(N radius, N capAngle)
             where N : ITrigonometricFunctions<N>
-            => radius * (N.One - N.Cos(capAngle));
+            => Geometry2D.Circle.Segment.Sagitta.FromAngle(radius, N.CreateTruncating(2) * capAngle);
     }
 
     /// <summary>Base radius (cap radius) of a spherical cap.</summary>
@@ -69,7 +70,8 @@ public static class SphereCap
     {
         public static N FromCapHeight<N>(N radius, N capHeight)
             where N : IRootFunctions<N>
-            => N.Sqrt((radius * radius) - ((radius - capHeight) * (radius - capHeight)));
+            // the product form keeps the precision for a flat cap
+            => N.Sqrt(capHeight * ((N.CreateTruncating(2) * radius) - capHeight));
 
         public static N FromCapAngle<N>(N radius, N capAngle)
             where N : ITrigonometricFunctions<N>
@@ -112,7 +114,7 @@ public static class SphereCap
 
             public static N FromPolarAngle<N>(N radius, N polarAngle)
                 where N : IFloatingPointConstants<N>, ITrigonometricFunctions<N>
-                => N.CreateChecked(2) * N.Pi * radius * radius * (N.One - N.Cos(polarAngle));
+                => FromCapHeight(radius, Height.FromCapAngle(radius, polarAngle));
         }
 
         /// <summary>Points on the surface of a spherical cap around the +z axis.</summary>

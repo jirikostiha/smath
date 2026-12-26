@@ -14,7 +14,8 @@ public class CircleChordTests
     [Fact]
     public void Sagitta()
     {
-        Assert.Equal(1d - Cos(0.5d), Circle.Chord.Sagitta.FromAngle(1d, 1d));
+        // 1 - cos(0.5) by the series, the subtraction in double loses its last digits
+        Assert.Equal(0.12241743810962728, Circle.Chord.Sagitta.FromAngle(1d, 1d), 3e-17);
     }
 
     [Fact]

@@ -40,4 +40,17 @@ public class BallCapTests
 
     [Fact]
     public void VolumeOfHemisphereByPolarAngle() => Assert.Equal(2.094395, BallCap.Region.Volume.FromPolarAngle(1d, Math.PI / 2d), 4);
+
+    [Fact]
+    public void VolumeOfFlatCapByPolarAngle_KeepsThePrecision()
+    {
+        const float angle = 1e-3f;
+        // pi * h^2 * (3 - h) / 3 of the height h = angle^2 / 2
+        var height = (double)angle * angle / 2d;
+
+        Assert.Equal(1d, BallCap.Region.Volume.FromPolarAngle(1f, angle) / (Math.PI * height * height * (3d - height) / 3d), 1e-5);
+    }
+
+    [Fact]
+    public void VolumeOfWholeBallByPolarAngle() => Assert.Equal(4d * Math.PI * 8d / 3d, BallCap.Region.Volume.FromPolarAngle(2d, Math.PI), 12);
 }

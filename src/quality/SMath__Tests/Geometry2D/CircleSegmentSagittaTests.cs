@@ -28,4 +28,16 @@ public class CircleSegmentSagittaTests
     {
         Assert.Equal(0d, Circle.Segment.Sagitta.FromAngle(5d, 0d), 6);
     }
+
+    [Theory]
+    [InlineData(1e-3f)]
+    [InlineData(1e-2f)]
+    public void Sagitta_SmallAngle_KeepsThePrecision(float angle)
+    {
+        // r * angle^2 / 8, the next term of the series is below the precision of float
+        var expected = 5d * angle * angle / 8d;
+
+        Assert.Equal(1d, Circle.Segment.Sagitta.FromAngle(5f, angle) / expected, 1e-5);
+        Assert.Equal(1d, Circle.Chord.Sagitta.FromAngle(5f, angle) / expected, 1e-5);
+    }
 }
