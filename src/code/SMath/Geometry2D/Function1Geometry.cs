@@ -62,8 +62,13 @@ public static class Function1Geometry
             if (!(xstep > N.Zero))
                 yield break;
 
-            for (N x = from; x < to; x += xstep)
+            // an accumulated step would gather its rounding error and may yield a point too many
+            var x = from;
+            for (long i = 1; x < to; i++)
+            {
                 yield return (x, function(x));
+                x = from + (N.CreateTruncating(i) * xstep);
+            }
         }
     }
 }

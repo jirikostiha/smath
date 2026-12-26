@@ -66,4 +66,19 @@ public class Function1GeometryPointsTests
         Assert.Equal(count, points.Length);
         Assert.Equal((count - 1d) / count, points[^1].X, 14);
     }
+
+    [Theory]
+    [InlineData(0d, 1d, 0.1d, 10)]
+    [InlineData(0d, 100d, 0.1d, 1_000)]
+    public void FromStep_OfInexactStep_DoesNotAccumulateItsError(double from, double to, double step, int count)
+    {
+        var points = Function1Geometry.Points.FromStep(x => x, from, to, step).ToArray();
+
+        Assert.Equal(count, points.Length);
+        Assert.Equal(to - step, points[^1].X, 12);
+    }
+
+    [Fact]
+    public void FromStep_OfAWiderRangeThanTheType_KeepsTheCoordinates()
+        => Assert.Equal([-100, 0], Function1Geometry.Points.FromStep<sbyte>(x => x, -100, 100, 100).Select(point => (int)point.X));
 }
