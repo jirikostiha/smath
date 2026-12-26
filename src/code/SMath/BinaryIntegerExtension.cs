@@ -18,14 +18,12 @@ public static class BinaryIntegerExtension
     public static N FromGrayCode<N>(this N gray)
         where N : IBinaryInteger<N>, IUnsignedNumber<N>
     {
-        var n = gray;
-        var result = n;
+        var result = gray;
 
-        while (n > N.Zero)
-        {
-            n >>= 1;
-            result ^= n;
-        }
+        // prefix exclusive or, every step doubles the count of the bits folded into each one
+        var bitCount = gray.GetByteCount() * 8;
+        for (int shift = 1; shift < bitCount; shift <<= 1)
+            result ^= result >> shift;
 
         return result;
     }

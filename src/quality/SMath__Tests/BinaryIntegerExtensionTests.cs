@@ -111,6 +111,18 @@ public class BinaryIntegerExtensionTests
         Assert.Equal(number, gray.FromGrayCode());
     }
 
+    [Fact]
+    public void FromGrayCode_AllShorts_InvertsToGrayCode()
+        => Assert.All(Enumerable.Range(0, ushort.MaxValue + 1), x => Assert.Equal((ushort)x, ((ushort)x).ToGrayCode().FromGrayCode()));
+
+    [Fact]
+    public void FromGrayCode_WideTypes_InvertsToGrayCode()
+    {
+        Assert.Equal(ulong.MaxValue, ulong.MaxValue.ToGrayCode().FromGrayCode());
+        Assert.Equal(0x9E3779B97F4A7C15UL, 0x9E3779B97F4A7C15UL.ToGrayCode().FromGrayCode());
+        Assert.Equal(UInt128.MaxValue, UInt128.MaxValue.ToGrayCode().FromGrayCode());
+    }
+
     [Theory]
     [InlineData(2, 0, 1)]
     [InlineData(2, 1, 2)]
