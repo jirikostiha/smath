@@ -76,4 +76,39 @@ public class KendallCorrelationTest
     [Fact]
     public void EvalSpan_DifferentLength_Exception() =>
         Assert.Throws<ArgumentException>(() => KendallCorrelation.Eval(new ReadOnlySpan<int>(new int[] { 1 }), new ReadOnlySpan<int>(new int[] { 1, 2 })));
+
+    [Fact]
+    public void Eval_TiesNanAndSignedZero_SameAsPairByPair()
+    {
+        double[] values = [double.NaN, double.NegativeInfinity, -1, -0d, 0d, 1, 2, double.PositiveInfinity];
+        var random = new Random(1);
+        for (int length = 0; length < 60; length++)
+        {
+            var a = Enumerable.Range(0, length).Select(_ => values[random.Next(values.Length)]).ToArray();
+            var b = Enumerable.Range(0, length).Select(_ => values[random.Next(values.Length)]).ToArray();
+
+            Assert.Equal(EvalPairByPair(a, b), KendallCorrelation.Eval(a, b));
+        }
+    }
+
+    // definition of tau-b
+    private static double EvalPairByPair(double[] a, double[] b)
+    {
+        long score = 0;
+        long untiedA = 0;
+        long untiedB = 0;
+        for (int i = 0; i < a.Length; i++)
+        {
+            for (int j = i + 1; j < a.Length; j++)
+            {
+                var signA = Math.Sign(a[i].CompareTo(a[j]));
+                var signB = Math.Sign(b[i].CompareTo(b[j]));
+                score += signA * signB;
+                untiedA += Math.Abs(signA);
+                untiedB += Math.Abs(signB);
+            }
+        }
+
+        return untiedA != 0 && untiedB != 0 ? score / Math.Sqrt((double)untiedA * untiedB) : double.NaN;
+    }
 }

@@ -38,41 +38,90 @@ public static class KendallCorrelation
         if (aValues.Length != bValues.Length)
             throw new ArgumentException("Inconsistent length of sequences.");
 
-        var n = aValues.Length;
-        long concordant = 0;
-        long discordant = 0;
-        // pairs that are tied in a resp. b (n1 resp. n2 in the tau-b formula)
-        long tiesA = 0;
-        long tiesB = 0;
+        // Knight's algorithm: with the pairs sorted by a and then by b, the inversions left in b are the discordant pairs
+        Array.Sort(aValues, bValues);
 
-        for (int i = 0; i < n; i++)
+        // pairs that are tied in a, in b and in both (n1, n2 and n3 in the tau-b formula)
+        var tiesA = TiedPairCount(aValues);
+        long tiesBoth = 0;
+        for (int start = 0; start < aValues.Length;)
         {
-            for (int j = i + 1; j < n; j++)
+            var run = bValues.AsSpan(start, RunLength(aValues.AsSpan(start)));
+            run.Sort();
+            tiesBoth += TiedPairCount(run);
+            start += run.Length;
+        }
+
+        var discordant = SortAndCountInversions(bValues, new double[bValues.Length / 2]);
+        var tiesB = TiedPairCount(bValues);
+
+        var n0 = PairCount(aValues.Length);
+        var concordant = n0 - tiesA - tiesB + tiesBoth - discordant;
+
+        // the denominator collapses when a sequence has no distinct pairs left, the coefficient is undefined then
+        var denominator = double.Sqrt((double)(n0 - tiesA) * (n0 - tiesB));
+        return denominator != 0 ? (concordant - discordant) / denominator : double.NaN;
+    }
+
+    private static long PairCount(int count)
+        => (long)count * (count - 1) / 2;
+
+    private static long TiedPairCount(ReadOnlySpan<double> sorted)
+    {
+        long count = 0;
+        while (!sorted.IsEmpty)
+        {
+            var length = RunLength(sorted);
+            count += PairCount(length);
+            sorted = sorted[length..];
+        }
+
+        return count;
+    }
+
+    /// <summary> Count of the leading values equal to the first one. </summary>
+    private static int RunLength(ReadOnlySpan<double> sorted)
+    {
+        var length = 1;
+        // unlike the operator, the method takes NaN as equal to itself, which is how the sort orders it
+        while (length < sorted.Length && sorted[length].Equals(sorted[0]))
+            length++;
+
+        return length;
+    }
+
+    /// <summary> Merge sort that counts the pairs it finds in the reverse order. </summary>
+    private static long SortAndCountInversions(Span<double> values, Span<double> buffer)
+    {
+        if (values.Length < 2)
+            return 0;
+
+        var middle = values.Length / 2;
+        var right = values[middle..];
+        var inversions = SortAndCountInversions(values[..middle], buffer) + SortAndCountInversions(right, buffer);
+        if (values[middle - 1].CompareTo(right[0]) <= 0)
+            return inversions;
+
+        var left = buffer[..middle];
+        values[..middle].CopyTo(left);
+
+        var target = 0;
+        var rightIndex = 0;
+        for (int leftIndex = 0; leftIndex < left.Length;)
+        {
+            if (rightIndex < right.Length && right[rightIndex].CompareTo(left[leftIndex]) < 0)
             {
-                var da = aValues[i].CompareTo(aValues[j]);
-                var db = bValues[i].CompareTo(bValues[j]);
-
-                if (da == 0)
-                    tiesA++;
-                if (db == 0)
-                    tiesB++;
-
-                if (da != 0 && db != 0)
-                {
-                    if (Math.Sign(da) == Math.Sign(db))
-                        concordant++;
-                    else
-                        discordant++;
-                }
+                // the value precedes everything left in the left half
+                inversions += left.Length - leftIndex;
+                values[target++] = right[rightIndex++];
+            }
+            else
+            {
+                values[target++] = left[leftIndex++];
             }
         }
 
-        // total number of pairs
-        var n0 = (double)n * (n - 1) / 2.0;
-
-        // the denominator collapses when a sequence has no distinct pairs left, the coefficient is undefined then
-        var denominator = double.Sqrt((n0 - tiesA) * (n0 - tiesB));
-        return denominator != 0 ? (concordant - discordant) / denominator : double.NaN;
+        return inversions;
     }
 
     private static double[] ToDoubles<N>(IEnumerable<N> sequence)
