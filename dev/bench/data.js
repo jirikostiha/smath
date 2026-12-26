@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798231167250,
+  "lastUpdate": 1798313498184,
   "repoUrl": "https://github.com/jirikostiha/smath",
   "entries": {
     "Benchmark.Net": [
@@ -1794,6 +1794,54 @@ window.BENCHMARK_DATA = {
             "value": 165747.09438852163,
             "unit": "ns",
             "range": "± 801.3558601091701"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "committer": {
+            "email": "ijkdata@gmail.com",
+            "name": "Jiri Kostiha",
+            "username": "jirikostiha"
+          },
+          "distinct": true,
+          "id": "56d844f003b692bdea73fdea84a17b8bab10455d",
+          "message": "chore(ai): correct stale references\n\n- package version of verify skill\n- SDK reason of session hook\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-26T20:10:18+01:00",
+          "tree_id": "a6f17940baee3dbc78915df245bc12bf9f64430c",
+          "url": "https://github.com/jirikostiha/smath/commit/56d844f003b692bdea73fdea84a17b8bab10455d"
+        },
+        "date": 1798313497736,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Enumerable",
+            "value": 925.0825736999511,
+            "unit": "ns",
+            "range": "± 11.239830738006729"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Points_Span",
+            "value": 863.5355014801025,
+            "unit": "ns",
+            "range": "± 2.1204092481387686"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_Intersection",
+            "value": 5521.036652156285,
+            "unit": "ns",
+            "range": "± 56.34052157592824"
+          },
+          {
+            "name": "SMath.Benchmarks.Circle_Benchmark.Point_FromAngle",
+            "value": 131407.0999407087,
+            "unit": "ns",
+            "range": "± 981.9951602661315"
           }
         ]
       }
