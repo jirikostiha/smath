@@ -59,18 +59,7 @@ public static class StandardizedMoment
         var list = sequence as IReadOnlyList<N> ?? sequence.ToArray();
         if (list.Count == 0) return double.NaN;
 
-        var mean = ArithmeticMean.Eval(list);
-        double sumK = 0;
-
-        for (int i = 0; i < list.Count; i++)
-        {
-            var diff = double.CreateChecked(list[i]) - mean;
-            sumK += double.Pow(diff, degree);
-        }
-
-        var mk = sumK / list.Count;
-
-        // the running mean of a constant sequence is exact, the mean above is rounded and leaves a false deviation
+        // the running mean of a constant sequence is exact, the mean of the moment is rounded and leaves a false deviation
         var stdev = StandardDeviation.Population.Eval(list);
         if (stdev == 0) return double.NaN;
 
@@ -79,7 +68,7 @@ public static class StandardizedMoment
         if (degree == 1) return 0d;
         if (degree == 2) return 1d;
 
-        return mk / double.Pow(stdev, degree);
+        return Moment.Eval(list, degree) / double.Pow(stdev, degree);
     }
 
     public static double Eval<N>(ReadOnlySpan<N> sequence, int degree)
@@ -88,18 +77,7 @@ public static class StandardizedMoment
         ArgumentOutOfRangeException.ThrowIfLessThan(degree, 1);
         if (sequence.Length == 0) return double.NaN;
 
-        var mean = ArithmeticMean.Eval(sequence);
-        double sumK = 0;
-
-        for (int i = 0; i < sequence.Length; i++)
-        {
-            var diff = double.CreateChecked(sequence[i]) - mean;
-            sumK += double.Pow(diff, degree);
-        }
-
-        var mk = sumK / sequence.Length;
-
-        // the running mean of a constant sequence is exact, the mean above is rounded and leaves a false deviation
+        // the running mean of a constant sequence is exact, the mean of the moment is rounded and leaves a false deviation
         var stdev = StandardDeviation.Population.Eval(sequence);
         if (stdev == 0) return double.NaN;
 
@@ -108,6 +86,6 @@ public static class StandardizedMoment
         if (degree == 1) return 0d;
         if (degree == 2) return 1d;
 
-        return mk / double.Pow(stdev, degree);
+        return Moment.Eval(sequence, degree) / double.Pow(stdev, degree);
     }
 }
