@@ -15,21 +15,9 @@ public static class GeneralizedMean
         if (p == 2) return QuadraticMean.Eval(sequence);
         if (p == -1) return HarmonicMean.Eval(sequence);
         if (p == 3) return CubicMean.Eval(sequence);
-        if (double.IsInfinity(p)) return Limit(sequence, p);
 
-        double sumPow = 0;
-        int count = 0;
-
-        foreach (var val in sequence)
-        {
-            var d = double.CreateChecked(val);
-            sumPow += double.Pow(d, p);
-            count++;
-        }
-
-        if (count == 0) return double.NaN;
-
-        return double.Pow(sumPow / count, 1d / p);
+        // powers out of range are evaluated in a second pass, and the sequence may be enumerable only once
+        return Eval<N>(sequence.ToArray().AsSpan(), p);
     }
 
     public static double Eval<N>(ReadOnlySpan<N> sequence, double p)
@@ -43,20 +31,41 @@ public static class GeneralizedMean
         if (p == 3) return CubicMean.Eval(sequence);
         if (double.IsInfinity(p)) return Limit(sequence, p);
 
-        double sumPow = 0;
-
-        for (int i = 0; i < sequence.Length; i++)
+        var sumPow = PowerSum(sequence, p, 1d);
+        if (!double.IsNormal(sumPow))
         {
-            var d = double.CreateChecked(sequence[i]);
-            sumPow += double.Pow(d, p);
+            // The powers left the range of double. Divided by the number that dominates the mean they are at most 1.
+            var scale = DominantMagnitude(sequence, p);
+            if (double.IsFinite(scale) && scale != 0)
+                return scale * double.Pow(PowerSum(sequence, p, scale) / sequence.Length, 1d / p);
         }
 
         return double.Pow(sumPow / sequence.Length, 1d / p);
     }
 
-    private static double Limit<N>(IEnumerable<N> sequence, double p)
+    private static double PowerSum<N>(ReadOnlySpan<N> sequence, double p, double scale)
         where N : INumberBase<N>
-        => Limit<N>(sequence.ToArray().AsSpan(), p);
+    {
+        double sumPow = 0;
+        for (int i = 0; i < sequence.Length; i++)
+            sumPow += double.Pow(double.CreateChecked(sequence[i]) / scale, p);
+
+        return sumPow;
+    }
+
+    // the largest magnitude of a positive and the smallest one of a negative exponent
+    private static double DominantMagnitude<N>(ReadOnlySpan<N> sequence, double p)
+        where N : INumberBase<N>
+    {
+        var dominant = double.Abs(double.CreateChecked(sequence[0]));
+        for (int i = 1; i < sequence.Length; i++)
+        {
+            var magnitude = double.Abs(double.CreateChecked(sequence[i]));
+            dominant = p > 0 ? double.Max(dominant, magnitude) : double.Min(dominant, magnitude);
+        }
+
+        return dominant;
+    }
 
     // the limit of the mean towards an infinite exponent
     private static double Limit<N>(ReadOnlySpan<N> sequence, double p)

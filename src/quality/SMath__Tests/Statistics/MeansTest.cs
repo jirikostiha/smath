@@ -131,4 +131,32 @@ public class MeansTest
         Assert.Equal(expected, GeneralizedMean.Eval(numbers.AsEnumerable(), p));
         Assert.Equal(double.NaN, GeneralizedMean.Eval(Enumerable.Empty<double>(), p));
     }
+
+    [Theory]
+    [InlineData(300d, 10d, 20d, 19.953844)]
+    [InlineData(-300d, 10d, 20d, 10.023132)]
+    [InlineData(-300d, 20d, 20d, 20d)]
+    [InlineData(400d, 0.1d, 0.1d, 0.1d)]
+    [InlineData(5d, 1e100, 1e100, 1e100)]
+    public void GeneralizedMean_OfPowersOutOfRange_IsFinite(double p, double number1, double number2, double expected)
+    {
+        double[] numbers = [number1, number2];
+
+        Assert.Equal(1d, GeneralizedMean.Eval<double>(numbers.AsSpan(), p) / expected, 1e-7);
+        Assert.Equal(1d, GeneralizedMean.Eval(numbers.AsEnumerable(), p) / expected, 1e-7);
+    }
+
+    [Theory]
+    [InlineData(5d, 0d, 0d, 0d)]
+    [InlineData(-5d, 0d, 3d, 0d)]
+    [InlineData(5d, double.PositiveInfinity, 3d, double.PositiveInfinity)]
+    [InlineData(5d, double.NaN, 3d, double.NaN)]
+    [InlineData(2.5d, -1d, 3d, double.NaN)]
+    public void GeneralizedMean_OfZeroAndNonFiniteNumbers(double p, double number1, double number2, double expected)
+    {
+        double[] numbers = [number1, number2];
+
+        Assert.Equal(expected, GeneralizedMean.Eval<double>(numbers.AsSpan(), p));
+        Assert.Equal(expected, GeneralizedMean.Eval(numbers.AsEnumerable(), p));
+    }
 }
