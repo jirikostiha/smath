@@ -105,6 +105,8 @@ public static class GeometricVector3
         public static (N X, N Y, N Z) FromCartesianVectors<N>(params (N X, N Y, N Z)[] vectors)
             where N : INumberBase<N>
         {
+            ArgumentNullException.ThrowIfNull(vectors);
+
             var x = N.Zero;
             var y = N.Zero;
             var z = N.Zero;

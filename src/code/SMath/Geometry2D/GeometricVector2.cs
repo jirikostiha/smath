@@ -96,6 +96,8 @@ public static class GeometricVector2
         public static (N X, N Y) FromCartesianVectors<N>(params (N X, N Y)[] vectors)
             where N : IRootFunctions<N>
         {
+            ArgumentNullException.ThrowIfNull(vectors);
+
             // both components are summed in the same pass, a projection per component
             // would allocate an enumerator and a closure for each of them
             var x = N.Zero;

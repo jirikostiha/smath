@@ -228,4 +228,13 @@ public class GeometricVector4Tests
         Assert.Equal((0d, 0d, 0d, 0d), e3);
         Assert.Equal((0d, 0d, 0d, 0d), e4);
     }
+
+    [Fact]
+    public void FromCartesianVectors_OfNull_Throws()
+    {
+        (double X, double Y, double Z, double W)[] vectors = null!;
+
+        Assert.Throws<ArgumentNullException>(() => GeometricVector4.Cartesian.FromCartesianVectors(vectors));
+        Assert.Throws<ArgumentNullException>(() => GeometricVector4.Magnitude.FromCartesianVectors(vectors));
+    }
 }

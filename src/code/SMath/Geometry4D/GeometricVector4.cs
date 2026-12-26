@@ -46,6 +46,8 @@ public static class GeometricVector4
         public static (N X, N Y, N Z, N W) FromCartesianVectors<N>(params (N X, N Y, N Z, N W)[] vectors)
             where N : INumberBase<N>
         {
+            ArgumentNullException.ThrowIfNull(vectors);
+
             var sum = (X: N.Zero, Y: N.Zero, Z: N.Zero, W: N.Zero);
             for (int i = 0; i < vectors.Length; i++)
             {

@@ -249,4 +249,13 @@ public class GeometricVector2Tests
 
         Assert.Equal(0d, GeometricVector2.Magnitude.FromTwoPolarVectors(magnitude, double.BitIncrement(magnitude), Math.PI), 12);
     }
+
+    [Fact]
+    public void FromCartesianVectors_OfNull_Throws()
+    {
+        (double X, double Y)[] vectors = null!;
+
+        Assert.Throws<ArgumentNullException>(() => GeometricVector2.Cartesian.FromCartesianVectors(vectors));
+        Assert.Throws<ArgumentNullException>(() => GeometricVector2.Magnitude.FromCartesianVectors(vectors));
+    }
 }

@@ -282,4 +282,13 @@ public class GeometricVector3Tests
         Assert.Equal(1d, GeometricVector3.Magnitude.FromCartesian(e2), 1e-14);
         Assert.Equal(1d, GeometricVector3.Magnitude.FromCartesian(e3), 1e-14);
     }
+
+    [Fact]
+    public void FromCartesianVectors_OfNull_Throws()
+    {
+        (double X, double Y, double Z)[] vectors = null!;
+
+        Assert.Throws<ArgumentNullException>(() => GeometricVector3.Cartesian.FromCartesianVectors(vectors));
+        Assert.Throws<ArgumentNullException>(() => GeometricVector3.Magnitude.FromCartesianVectors(vectors));
+    }
 }
